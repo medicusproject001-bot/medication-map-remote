@@ -40,7 +40,7 @@ function mid(i){const a=S[i],b=S[i+1];if(b.type==='device')return[b.side*(WALL-1
 
 /* ---------- walls, decks, gates ---------- */
 const WV=`varying vec3 p;uniform float flip;void main(){vec4 w=modelMatrix*vec4(position,1.);p=w.xyz;p.y*=flip;gl_Position=projectionMatrix*viewMatrix*w;}`;
-const hallSpan=[];{let a=-4;for(const g of gates.slice(0)){hallSpan.push([a,g.y,g===gates[0]?0:g.h?Math.max(0,g.h-(g.fin?1:1)):0]);a=g.y}hallSpan.push([a,END,7])}
+const hallSpan=[];{let a=-4;for(const g of gates.slice(0)){hallSpan.push([a,g.y,g===gates[0]?0:g.h?Math.max(0,g.h-(g.fin?1:1)):0]);a=g.y}hallSpan.push([a,END,8])}
 const wallMat=(acc,y0,cnt,par)=>new T.ShaderMaterial({side:T.DoubleSide,uniforms:{flip,a:{value:new T.Color(acc)},y0:{value:y0},cnt:{value:cnt},par:{value:par}},vertexShader:WV,fragmentShader:`varying vec3 p;uniform vec3 a;uniform float y0,cnt,par;${NOISE}
 void main(){float y=-p.z,z=p.y,k=clamp(floor((y-y0)/3.9+.5),0.,max(cnt-1.,0.)),u=y-y0-k*3.9,ex=step(.5,mod(k+par,2.));
 float up=exp(-max(z-3.35,0.)*1.05),low=.18+.82*smoothstep(-.2,3.3,z),E=1.15*exp(-u*u/4.2)*up*low;
@@ -65,11 +65,11 @@ const AR=2.35,AH=5.42;gates.forEach(s=>{const a=HALLS[s.fin?0:s.h].a,sh=new T.Sh
 #include <colorspace_fragment>
 }`}),w=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.35,bevelEnabled:false,curveSegments:48}),m);
  const pts=[];for(let i=0;i<=6;i++)pts.push(new T.Vector3(-AR,(AH-AR)*i/6,0));for(let i=1;i<=40;i++){const t=PI-i/40*PI;pts.push(new T.Vector3(Math.cos(t)*AR,AH-AR+Math.sin(t)*AR,0))}for(let i=5;i>=0;i--)pts.push(new T.Vector3(AR,(AH-AR)*i/6,0));const cv=new T.CatmullRomCurve3(pts,false,'centripetal'),G=grp(w,at(new T.Mesh(new T.TubeGeometry(cv,140,.075,12),M.gold),0,0,.37),at(new T.Mesh(new T.TubeGeometry(cv,140,.028,8),M.brass),0,0,.45));
- const v=video(s.fin?'v-elder.mp4':HALLS[s.h].v,AR*2,AH,{arch:1,bare:1,k:s.fin?.36:.62,ox:s.fin?-.02:0});v.position.set(0,AH/2,.12);G.add(v);s.film=v;
+ const v=video(s.fin?'v-elder.mp4':HALLS[s.h].v,AR*2,AH,{arch:1,bare:1,k:s.fin?.36:.40,ox:s.fin?-.02:0});v.position.set(0,AH/2,.12);G.add(v);s.film=v;
  G.position.copy(P(0,s.y,0));world.add(G);s.gate=G;
  if(s.type!=='count'){const W=4.9,H=3.1,f=face(W,H,(g,w,h)=>{const sh=k=>{g.shadowColor='#000b';g.shadowBlur=k};sh(26);
    if(s.fin){caps(g,'Take-home message',w/2,26,{a:'center',s:11,c:a});txt(g,'Every medicine, mapped.',w/2,46,{f:'t',s:33,a:'center',max:w});const u=txt(g,'Accurate lists + patient education + a team that reviews and deprescribes = safer medicines for older adults.',w/2,112,{s:19,a:'center',max:w-90});txt(g,'Thank you. Questions?',w/2,u+16,{f:'t',i:1,s:26,a:'center',c:a})}
-   else{caps(g,`Part ${+s.no} of 6`,w/2,4,{a:'center',s:11,c:'#f1e6d0'});txt(g,s.no,w/2,18,{f:'t',s:126,a:'center',c:a});txt(g,s.name,w/2,154,{f:'t',s:66,a:'center'});txt(g,s.q,w/2,236,{f:'b',i:1,s:21,a:'center',max:w-20})}});f.position.set(0,s.fin?2.15:2.0,.95);f.material.depthWrite=true;f.material.alphaTest=.25;G.add(f);s.words=f}
+   else{caps(g,`Part ${+s.no} of 7`,w/2,4,{a:'center',s:11,c:'#f1e6d0'});txt(g,s.no,w/2,18,{f:'t',s:126,a:'center',c:a});const e=txt(g,s.name,w/2,156,{f:'t',s:38,a:'center',max:w-70,lh:1.08,fit:2});txt(g,s.q,w/2,e+10,{f:'b',i:1,s:19.5,a:'center',max:w-20,fit:1})}});f.position.set(0,s.fin?2.15:2.0,.95);f.material.depthWrite=true;f.material.alphaTest=.25;G.add(f);s.words=f}
  if(s.c)stand(G,s.c,2.95,1.25,1.85,.12,a)});
 function stand(G,c,x,z,h,base,a){const ar=CH[c];h=Math.min(h,1.5*h/1.6/ar*1.0,h);const m=person(c,h,ar);m.position.set(x,base,z);G.add(m);m.userData.sway=x;people.push(m);return m}
 
@@ -120,7 +120,7 @@ function pose_(s,t){let live=false;for(const q of s.parts){const{o,an}=q,dur=an=
 function fade(o,a){o.traverse(m=>{const q=m.material;if(q&&q.map&&q.isMeshBasicMaterial){if(m.userData.tr===undefined)m.userData.tr=q.transparent;q.transparent=m.userData.tr||a<1;q.opacity=a}})}
 
 /* ---------- foreground pills ---------- */
-const heroes=new Map();function heroAt(i){if(i<1||i>=S.length-1||S[i+1].type==='device')return null;let h=heroes.get(i);if(h)return h;const m=mid(i),d=S[i+1],G=new T.Group(),tall=cam.aspect<1,p=hero(i,HALLS[d.h].a),w=writer(d.type==='gate'&&!d.fin?`Part ${+d.no} of 6`:d.k||'',d.t,HALLS[d.h].a);const hw=1.25*Math.tan(cam.fov*PI/360)*cam.aspect;
+const heroes=new Map();function heroAt(i){if(i<1||i>=S.length-1||S[i+1].type==='device')return null;let h=heroes.get(i);if(h)return h;const m=mid(i),d=S[i+1],G=new T.Group(),tall=cam.aspect<1,p=hero(i,HALLS[d.h].a),w=writer(d.type==='gate'&&!d.fin?`Part ${+d.no} of 7`:d.k||'',d.t,HALLS[d.h].a);const hw=1.25*Math.tan(cam.fov*PI/360)*cam.aspect;
  if(tall){p.position.set(0,.30,0);p.scale.setScalar(.62);w.position.set(0,-.36,.05);w.scale.setScalar(Math.min(1,hw*1.8/1.75))}else{p.position.set(-hw*.50,.0,0);const k=hw*.94/1.75;w.position.set(hw*.02+.875*k,-.02,.02);w.scale.setScalar(k);p.scale.setScalar(Math.min(1,hw/1.0)*.92)}G.add(p,w);G.position.copy(P(m[0]-Math.sin(m[3])*1.25,m[2]+Math.cos(m[3])*1.25,m[1]+Math.sin(m[4])*1.25));G.rotation.y=m[3];
  const L=new T.PointLight(0xfff1dc,2.6,2.6,1.5);L.position.set(-.6,.8,.75);h={G,p,w};G.visible=false;world.add(G);heroes.set(i,h);R.initTexture(w.userData.u.map.value);return h}
 const hl=new T.PointLight(0xfff1dc,0,3.2,1.5),hl2=new T.PointLight(0xaecbff,0,3,1.5);world.add(hl,hl2);
@@ -137,7 +137,7 @@ function size(){const w=innerWidth,h=innerHeight,a=w/h,dpr=Math.min(devicePixelR
 size();addEventListener('resize',size);
 
 /* ---------- walking: u is the slide you are at, 10.5 is half way to the next ---------- */
-let u=0,uT=0,anim=null,cur=-1,mx=0,my=0,sx=0,sy=0,lx=0,ly=0,lxT=0,lyT=0,dark=1,last=0,wheelT=0,started=false;const LAST=S.length-1;
+let u=0,uT=0,anim=null,cur=-1,mx=0,my=0,sx=0,sy=0,lx=0,ly=0,lxT=0,lyT=0,dark=1,last=0,wheelT=0,started=false;const LAST=S.length-1,DV=S.findIndex(s=>s.type==='device');
 const sp=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
 function path(q){const i=clamp(Math.floor(q),0,LAST),f=q-i;if(f<1e-4||i>=LAST)return pose(i);const A=pose(i),B=mid(i),C=pose(i+1),o=[];
  const z=f<.5?0:1,t=z?(f-.5)*2:f*2,e=t*t*(3-2*t);for(let k=0;k<6;k++){const p0=z?A[k]:A[k],p1=z?B[k]:A[k],p2=z?C[k]:B[k],p3=z?C[k]:C[k];const h=z?ss(0,1,t)*.55+t*.45*(2-t):ss(0,1,t)*.55+t*t*.45;o[k]=p1+(p2-p1)*h}return o}
@@ -146,7 +146,7 @@ const next=()=>{if(!started)return start();if(anim&&!anim.fade&&!anim.back&&anim
 function stepAnim(dt){const a=anim;if(!a)return;if(a.fade){a.t+=dt;if(a.t<.35)dark=a.t/.35;else{if(!a.cut){a.cut=1;u=uT=Math.max(0,a.to-.42);if(S[a.to].type==='count')u=uT=a.to}dark=clamp(1-(a.t-.35)/.5,0,1);if(a.t>.5){anim={from:u,to:a.to,t:0,T:calm?.01:1.7,half:1};}}return}
  a.t+=dt*(a.rush?3.2:1);const x=clamp(a.t/a.T,0,1);let f;if(a.back||a.half)f=x*x*(3-2*x);else{const e=t=>t*t*(3-2*t);f=x<.40?.5*e(x/.40)*.96:x<.62?.48+.04*(x-.40)/.22:.52+.48*e((x-.62)/.38)}u=a.from+(a.to-a.from)*f;uT=u;if(x>=1){u=uT=a.to;anim=null}}
 /* reaching a slide */
-const secs=$('secs');HALLS.slice(0,7).forEach((h,i)=>{const b=document.createElement('button');b.type='button';b.textContent=h.n;b.onclick=()=>go(S.findIndex(s=>s.h===i),1);secs.append(b)});
+const secs=$('secs');HALLS.slice(0,8).forEach((h,i)=>{const b=document.createElement('button');b.type='button';b.textContent=h.n;b.onclick=()=>go(S.findIndex(s=>s.h===i),1);secs.append(b)});
 S.forEach((s,i)=>{const l=document.createElement('li'),b=document.createElement('button'),k=document.createElement('i');b.type='button';k.textContent=i+1;b.append(k,s.t);b.onclick=()=>{$('map').classList.remove('show');go(i,1)};l.append(b);$('ml').append(l)});
 function arrive(i){cur=i;setTimeout(()=>dispatchEvent(new Event('show')));const s=S[i];$('n').textContent=`${i+1} / ${S.length}`;[...secs.children].forEach((b,k)=>b.classList.toggle('on',k===s.h));document.documentElement.style.setProperty('--acc',HALLS[s.h].a);setCursor(HALLS[s.h].a);$('notes').textContent=notes[i]||'No notes for this one.';$('sr').textContent=`${i+1}. ${s.t}. ${notes[i]||''}`;try{history.replaceState(null,'','#s'+(i+1))}catch{}
  const want=[i,i+1,i-1,i+2];S.forEach((q,k)=>{if(q.G&&(k<i-2||k>i+3))drop(k)});for(const[k,h]of heroes)if(k<i-2||k>i+2){world.remove(h.G);h.w.userData.u.map.value.dispose();heroes.delete(k)}want.forEach((k,j)=>{if(S[k]&&!S[k].G)j?queue.push(k):build(k)});queue.push(-i-1);
@@ -173,7 +173,7 @@ function render(dt){if(count.frame(u)&&cur===0&&!anim)next();time.value+=dt;cons
  const hi=Math.floor(u);let ha=0;for(const[i,h]of heroes){const g=i===hi?f:-1,o=g<0?0:ss(.10,.30,g)*(1-ss(.66,.86,g));h.G.visible=o>.01;if(o>.01){ha=o;h.p.userData.tick(t,g);const q=(1-ss(.08,.42,g)),r=ss(.60,.88,g);h.p.position.z=q*-.9+r*.55;h.p.position.y=(cam.aspect<1?.30:0)-q*.5+r*.45;h.p.visible=true;const U=h.w.userData.u;U.p.value=ss(.24,.50,g);U.o.value=1-ss(.60,.74,g);h.G.updateMatrixWorld();kv.set(-.7,.75,.8).applyMatrix4(h.G.matrixWorld);hl.position.copy(kv);kv.set(.7,-.3,.6).applyMatrix4(h.G.matrixWorld);hl2.position.copy(kv)}}hl.intensity=ha*3.4;hl2.intensity=ha*1.6;
  /* travelling light */
  const L=S[near];if(L.side){const s=L.side;key.position.set(s*1.55,3.0,-(L.y-1.0));fill.position.set(s*1.2,1.4,-(L.y+1.5));key.intensity=9*rest+3;fill.intensity=3.4}else{key.position.set(1.6,3.4,cam.position.z-3);fill.position.set(-1.8,1.6,cam.position.z-2.6);key.intensity=8;fill.intensity=3}
- const dv=S[31],nd=Math.abs(u-31)<1.1&&dv.G;spot.intensity=nd?15:0;rim.intensity=nd?3:0;if(nd){const s=dv.side,X=-1.62*-1,zy=dv.y+s*1.32;key.intensity*=.30;fill.intensity*=.45;spot.position.set(s*(WALL-1.95),3.7,-zy-.7);spot.target.position.set(s*(WALL-.62),1.1,-zy);rim.position.set(s*(WALL-.2),1.9,-zy-.45);R.shadowMap.needsUpdate=true}
+ const dv=S[DV],nd=Math.abs(u-DV)<1.1&&dv.G;spot.intensity=nd?15:0;rim.intensity=nd?3:0;if(nd){const s=dv.side,X=-1.62*-1,zy=dv.y+s*1.32;key.intensity*=.30;fill.intensity*=.45;spot.position.set(s*(WALL-1.95),3.7,-zy-.7);spot.target.position.set(s*(WALL-.62),1.1,-zy);rim.position.set(s*(WALL-.2),1.9,-zy-.45);R.shadowMap.needsUpdate=true}
  /* mirrored world, then the room */
  const hv=[];for(const[,h]of heroes){if(h.w.visible){h.w.visible=false;hv.push(h.w)}}water.visible=dust.visible=false;world.scale.y=-1;flip.value=-1;eye.value.set(cam.position.x,-cam.position.y,cam.position.z);world.updateMatrixWorld();const seeWater=Math.abs(Math.sin(cam.rotation.y))<.985||cam.fov>51;if(seeWater){R.setRenderTarget(rt);R.render(scene,cam)}world.scale.y=1;flip.value=1;eye.value.copy(cam.position);world.updateMatrixWorld();water.visible=dust.visible=true;hv.forEach(o=>o.visible=true);
  R.setRenderTarget(main);R.render(scene,cam);R.setRenderTarget(null);const U=fin.uniforms;U.foc.value=p[5];U.ap.value=dofOn?.55+.45*(1-rest):0;U.dark.value=dark;R.render(scr,ocam)}
