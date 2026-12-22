@@ -9,7 +9,7 @@ const SRC='Nguyen & Spinelli, Canadian Pharmacists Journal, 2016',B=[
  {h:'Three weeks later, bladder trouble. One more pill.',s:'The water pills upset her bladder, so a bladder drug was added.'},
  {h:'A month later, her mouth is dry. One more pill.',s:'Dry mouth is a side effect of the bladder drug.'},
  {h:'A month later, she falls.',p:'Fractures in her spine. 17 medicines on her list.',q:'The drugs were one cause among several, with a recent stroke and osteoarthritis.',s:'Pause here. Be fair: the authors name several causes for the fall, drugs among them. 17 is our count of the drugs listed in the case.'},
- {h:'Each new pill was treating the one before it.',p:'This is a prescribing cascade.',s:'We come back to this in part 3.'},
+ {h:'Each pill treated the one before it.',p:'This is a prescribing cascade.',s:'We come back to this in part 3.'},
  {h:'Her hospital team stopped all five.',p:'Her bladder settled in days, the dry mouth within a week, and then the swelling went.',q:'She was given a different blood pressure medicine instead of amlodipine.',s:'A clinical pharmacist spotted it, and the geriatrician stopped the five drugs. Never stop a medicine without a doctor.'},
  {g:'φάρμακον',p:'Pharmakon, the Greek root of “pharmacy”. One word for both.',c:'Online Etymology Dictionary',s:'Say it: FAR-ma-kon. It could mean a healing drug or a poison.'},
  {h:'The same medicine can be either. Our project is about keeping it a remedy.',s:'Next goes to the title slide.'}],N=B.length;
