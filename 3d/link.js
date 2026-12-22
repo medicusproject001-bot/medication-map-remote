@@ -2,7 +2,12 @@
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],enc=new TextEncoder(),dec=new TextDecoder();
 const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 export const makeCode=()=>b64(crypto.getRandomValues(new Uint8Array(9)))+'.'+b64(crypto.getRandomValues(new Uint8Array(16)));
-export async function link(code,host,on){const[room,k]=code.split('.');if(!room||!k)throw Error('code');const key=await crypto.subtle.importKey('raw',un(k),'AES-GCM',false,['encrypt','decrypt']);
+// Offline road: the laptop program relays plain messages over the shared hotspot.
+function local(code,host,on){const me=b64(crypto.getRandomValues(new Uint8Array(6))),base=host?`http://127.0.0.1:${LOCAL.port}/`:'',q=`?k=${encodeURIComponent(code)}&r=`+(host?'h':'p');let up=0,busy=false,wait=null,line=Promise.resolve();const es=new EventSource(base+'ev'+q);
+  es.onmessage=e=>{const m=JSON.parse(e.data);if(m.open){up=1;on({t:'road'});return}on(m.d,m.f)};es.onerror=()=>{up=0};
+  const put=d=>fetch(base+'tx'+q,{method:'POST',body:JSON.stringify({f:me,d})}).catch(()=>{}),laser=async d=>{if(busy){wait=d;return}busy=true;await line;await put(d);busy=false;if(wait){const w=wait;wait=null;laser(w)}};
+  return{send(d){if(d.t==='laser'&&d.on)return laser(d);if(d.t==='laser')wait=null;return line=line.then(()=>put(d))},roads:()=>({direct:up,relay:0}),close(){es.close()}}}
+export async function link(code,host,on){if(self.LOCAL)return local(code,host,on);const[room,k]=code.split('.');if(!room||!k)throw Error('code');const key=await crypto.subtle.importKey('raw',un(k),'AES-GCM',false,['encrypt','decrypt']);
   const me=b64(crypto.getRandomValues(new Uint8Array(6))),seen=new Map(),conns=new Set(),mq=[],id='mm3d-'+room.replace(/[^A-Za-z0-9]/g,'x'),up=`mm3d/${room}/up`,down=`mm3d/${room}/down`;let n=0,peer,dead=false,retry;
   const take=async s=>{try{const d=un(s),m=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},key,d.slice(12))));if(m.f===me||m.h===(host?1:0))return;const l=seen.get(m.f)||{top:0,ids:new Set()};seen.set(m.f,l);if(l.ids.has(m.n)||m.n<l.top-400)return;if(m.d.t==='laser'&&m.n<l.top)return;l.ids.add(m.n);if(l.ids.size>900)l.ids=new Set([...l.ids].slice(-400));l.top=Math.max(l.top,m.n);on(m.d,m.f)}catch{}};
   const wire=c=>{c.on('open',()=>{conns.add(c);on({t:'road'})});c.on('data',take);const x=()=>{conns.delete(c);if(!host&&!dead)again(1500)};c.on('close',x);c.on('error',x)};
