@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {url,V,vids,M,setup,INK,CREAM,txt,caps,lines,face,frame,box,cyl,grp,at,board,video,capsule,chain,person,paint,glow,F} from './engine.js';
-import {count} from './count.js';import './film.js';import {HALLS} from './exhibits.js';
+import {count} from './count.js';import './film.js';import './arrows.js';import {HALLS} from './exhibits.js';
 import {D as S,REFS,QUEST,TABLE,GANTT} from './slides2.js';
 import {initShelves,unit,flip,eye,NOISE} from './shelf.js';
 import {hero,cap,round,caplet,gel} from './pills.js';
@@ -143,7 +143,7 @@ function size(){if(started)rebuild=1;const w=innerWidth,h=innerHeight,a=w/h,dpr=
 size();addEventListener('resize',size);
 
 
-let cur=-1,mx=0,my=0,sx=0,sy=0,lx=0,ly=0,lxT=0,lyT=0;
+const TT=5;let cur=-1,mx=0,my=0,sx=0,sy=0,lx=0,ly=0,lxT=0,lyT=0;
 /* ---------- motion: one spring moves everything, so nothing ever jerks ---------- */
 let u=0,v=0,uT=0,soft=0,dark=1,fade=null,last=0,wheelT=0,busy=0;
 const q5=x=>x*x*x*(x*(x*6-15)+10),lerp=(a,b,t)=>a+(b-a)*t;
@@ -163,14 +163,14 @@ const queue=[];function arrive(i){cur=i;setTimeout(()=>dispatchEvent(new Event('
 const tint=new T.Color();let slow=0,fc=0;
 function render(dt){if(count.frame(u)&&cur===0&&uT===0&&!fade)next();time.value+=dt;const t=time.value;move(dt);if(wheelT>0&&(wheelT-=dt)<=0)uT=Math.round(uT+clamp(uT-busy,-.3,.3)*.9);
  const near=clamp(Math.round(u),0,LAST);if(rebuild){rebuild=0;S.forEach((q,k)=>drop(k));cur=-1}if(near!==cur)arrive(near);if(queue.length&&Math.abs(v)<.9){const k=queue.shift();if(S[k]&&Math.abs(k-near)<4)build(k)}
- const k=1-Math.exp(-dt*3);sx+=(mx-sx)*k;sy+=(my-sy)*k;lx+=(lxT-lx)*k;ly+=(lyT-ly)*k;const p=at_(u),sw=calm?0:1,hum=Math.sin(PI*p.f),bank=clamp(v,-1,1);
- cam.position.set(p.x+sx*.10*sw+Math.sin(t*.23)*.012*sw,1.7-.16*hum*hum*(S[p.i].gate?.3:1)+Math.sin(t*.4)*.010*sw-sy*.05,-(p.y+Math.sin(t*.17)*.02*sw));cam.rotation.set(-sy*.022+ly+(S[near].gate?.05*(1-Math.min(1,Math.abs(u-near)*2.5)):0),p.w-sx*.03+lx,-(S[Math.min(p.i+1,LAST)].w-S[p.i].w)*.10*hum*Math.min(1,Math.abs(bank)),'YXZ');cam.updateMatrixWorld();
+ const k=1-Math.exp(-dt*3);sx+=(mx-sx)*k;sy+=(my-sy)*k;lx+=(lxT-lx)*k;ly+=(lyT-ly)*k;const p=at_(u),sw=0,hum=Math.sin(PI*p.f),bank=clamp(v,-1,1);
+ cam.position.set(p.x+sx*.10*sw+Math.sin(t*.23)*.012*sw,1.7-.05*hum*hum*(S[p.i].gate?.3:1)+Math.sin(t*.4)*.010*sw-sy*.05,-(p.y+Math.sin(t*.17)*.02*sw));cam.rotation.set(-sy*.022+ly+(S[near].gate?.05*(1-Math.min(1,Math.abs(u-near)*2.5)):0),p.w-sx*.03+lx,0,'YXZ');cam.updateMatrixWorld();
  const cy=-cam.position.z,snap=Math.floor(cy/37)*37;shell.forEach(m=>m.position.z=-snap);water.position.z=cam.position.z-20;dust.material.uniforms.cz.value=cam.position.z;tint.set(HALLS[hallAt(cy)].a);ACC.value.lerp(tint,1-Math.exp(-dt*1.6));
- for(const q of wallSet){const o=P0+(q.s>0?2.1:0),b=Math.ceil((cy-3-o)/4.2),n=b+(((q.j-b)%12)+12)%12,y=o+n*4.2,d=y-cy;q.G.visible=d<34&&y<END-1&&!gates.some(g=>Math.abs(g.y-y)<1.4)&&!(q.film&&S.some(s=>s.wide&&Math.abs(s.y+2-y)<4.5));if(q.film){q.G.position.copy(P(q.s*WALL,y,0));const m=V[HALLS[hallAt(y)].v];if(q.film.material.map!==m)q.film.material.map=m}else{q.G.position.z=-y;q.G.userData.lod(d<5)}}
+ for(const q of wallSet){const o=P0+(q.s>0?2.1:0),b=Math.ceil((cy-3-o)/4.2),n=b+(((q.j-b)%12)+12)%12,y=o+n*4.2,d=y-cy;q.G.visible=d<34&&y<END-1&&!gates.some(g=>Math.abs(g.y-y)<1.4)&&!(q.film&&S.some(s=>s.wide&&Math.abs(s.y+2-y)<4.5));if(q.film){q.G.position.copy(P(q.s*WALL,y,0));const m=V[HALLS[hallAt(y)].v];if(q.film.material.map!==m)q.film.material.map=m;if(q.s>0&&q.film.material.color)q.film.material.color.setScalar(.22+.78*q5(clamp((d-5)/6,0,1)))}else{q.G.position.z=-y;q.G.userData.lod(d<5)}}
  /* slides: everything is a smooth function of how far away you are */
  S.forEach((s,i)=>{if(!s.G)return;const z=u-i,on=z>-.72&&z<.5;s.G.visible=on;if(!on)return;const g=S[i-1]?.gate?.62:1;for(const q of s.txts){const a=q5(clamp((z+(.44-q.d*.30)*g)/(.24*g),0,1)),o=1-q5(clamp((z-.10-q.d*.10)/.20,0,1));q.m.material.opacity=a*o;q.m.visible=a*o>.004;q.m.position.x=q.x+(1-a)*.20;q.m.position.y=q.y-(1-a)*.03+(1-o)*.10}
-  for(const q of s.objs){const a=q5(clamp((z+(.50-q.d*.30)*g)/(.32*g),0,1)),o=q5(clamp((z-.06)/.40,0,1)),e=1-a;q.o.position.set(q.p.x+e*(.5+q.n%3*.25)+o*(q.p.x-1)*.5,q.p.y+e*((q.n%2?1:-1)*.35)+Math.sin(t*.7+q.n*1.3)*.010,q.p.z+e*-.5+o*.55);q.o.visible=a>.01;const f=s.gantt||s.bars||s.big?.12:1;q.o.rotation.set(q.r.x+(e*2.2-o*1.4)*f+Math.sin(t*.45+q.n)*.10*f,q.r.y+(e*1.6+o)*f+t*.10*(f===1?1:0),q.r.z+(e*1.2)*f+Math.sin(t*.38+q.n*2)*.07*f)}
-  const a=q5(clamp((z+.62*g)/(.50*g),0,1)),o=q5(clamp((z-.04)/.44,0,1));s.H.position.set(s.hp.x-(1-a)*.55-o*.35,s.hp.y-(1-a)*.42+o*.22,s.hp.z-(1-a)*.9+o*.5);s.H.visible=a>.01;s.tick?.(t,z)});
+  for(const q of s.objs){const a=q5(clamp((z+(.50-q.d*.30)*g)/(.32*g),0,1)),o=q5(clamp((z-.06)/.40,0,1)),e=1-a;q.o.position.set(q.p.x+e*(.5+q.n%3*.25)+o*(q.p.x-1)*.5,q.p.y+e*((q.n%2?1:-1)*.35)+Math.sin(TT*.7+q.n*1.3)*.010,q.p.z+e*-.5+o*.55);q.o.visible=a>.01;const f=s.gantt||s.bars||s.big?.12:1;q.o.rotation.set(q.r.x+(e*2.2-o*1.4)*f+Math.sin(TT*.45+q.n)*.10*f,q.r.y+(e*1.6+o)*f+TT*.10*(f===1?1:0),q.r.z+(e*1.2)*f+Math.sin(TT*.38+q.n*2)*.07*f)}
+  const a=q5(clamp((z+.62*g)/(.50*g),0,1)),o=q5(clamp((z-.04)/.44,0,1));s.H.position.set(s.hp.x-(1-a)*.55-o*.35,s.hp.y-(1-a)*.42+o*.22,s.hp.z-(1-a)*.9+o*.5);s.H.visible=a>.01;s.tick?.(TT,z)});
  gates.forEach(s=>{const d=s.y-cy;s.gate.visible=d>-9&&d<34;s.film.material.opacity=d<0?0:q5(clamp((d-.7)/2.6,0,1));s.film.visible=d>.7;if(s.words){const z=u-S.indexOf(s.src);s.words.material.opacity=q5(clamp((z+.42)/.34,0,1))*(1-q5(clamp((z-.08)/.20,0,1)));s.words.visible=s.words.material.opacity>.004}});
  /* light follows the medicines */
  const L=S[near],r=1-Math.min(1,Math.abs(u-near)*2);hl.position.set(-.9,.75,.95);hl2.position.set(.8,-.5,.8);{const e=cam.matrixWorld;for(const q of[hl,hl2]){q.position.z-=DIST*.92;q.position.applyMatrix4(e)}}key.position.set(cam.position.x+.8,3.0,cam.position.z-1.6);fill.position.set(cam.position.x-1.6,1.4,cam.position.z-1.4);
@@ -178,11 +178,11 @@ function render(dt){if(count.frame(u)&&cur===0&&uT===0&&!fade)next();time.value+
  water.visible=dust.visible=false;world.scale.y=-1;flip.value=-1;eye.value.set(cam.position.x,-cam.position.y,cam.position.z);world.updateMatrixWorld();cam.layers.set(0);R.setRenderTarget(rt);R.render(scene,cam);world.scale.y=1;flip.value=1;eye.value.copy(cam.position);world.updateMatrixWorld();water.visible=dust.visible=true;
  R.setRenderTarget(main);R.render(scene,cam);R.setRenderTarget(null);const U=fin.uniforms,tl=cam.aspect<1;U.foc.value=L.gate?lerp(2.5,5.7,r):2.45;U.ap.value=dofOn?1:0;U.dark.value=dark;const w=L.gate?0:q5(clamp(1-Math.abs(u-near)*3.2,0,1));U.sc.value.set(w*(L.wide?.80:.60),L.wide?-.2:tl?.30:.24,L.wide?.05:tl?.46:.48,tl?1:0);R.render(scr,ocam);
  R.autoClear=false;cam.layers.set(1);const op=1-dark;if(op<.98)S.forEach(s=>s.txts?.forEach(q=>q.m.material.opacity*=op));if(op>.02)R.render(scene,cam);cam.layers.set(0);R.autoClear=true}
-function loop(t){requestAnimationFrame(loop);const raw=Math.min(.3,(t-last)/1000);last=t;if(document.hidden||self.FILM?.on())return;render(Math.min(.05,raw));if(++fc>90){slow=slow*.95+raw*.05;if(slow>.030&&fc>200){fc=0;if(dofOn&&ratio<.8)dofOn=false;else if(ratio>.55){ratio*=.82;size();rebuild=0}}}}
+function loop(t){requestAnimationFrame(loop);const raw=Math.min(.3,(t-last)/1000);last=t;if(document.hidden||self.FILM?.on())return;render(Math.min(.05,raw));if(++fc>20){slow=slow*.93+raw*.07;if(slow>.030&&fc>60){fc=0;if(dofOn&&ratio<.8)dofOn=false;else if(ratio>.55){ratio*=.82;size();rebuild=0}}}}
 /* ---------- controls ---------- */
 function start(){if(started||$('go').disabled)return;started=true;$('veil').classList.add('off');const h=+(location.hash.match(/^#s(\d+)$/)||[])[1];cur=-1;for(const k in vids){vids[k].play().then(()=>{if(k!=='v-count.mp4'&&k!=='v-elder.mp4')vids[k].pause()}).catch(()=>{})}if(h>1&&h<=S.length){u=uT=soft=h-1;dark=1}else dark=1;wake()}
 let idle;const wake=()=>{document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.add('idle'),3500)};
-$('go').onclick=start;addEventListener('pointermove',e=>{wake();if(e.pointerType==='mouse'){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1}if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.hypot(dx,dy));if(e.pointerType==='mouse'){lxT=clamp(dx/innerWidth*1.8,-1.1,1.1);lyT=clamp(dy/innerHeight*.9,-.45,.45)}}});
+$('go').onclick=start;addEventListener('pointermove',e=>{wake();if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.hypot(dx,dy));}});
 let drag=null;const cv=$('c');cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,m:0};try{cv.setPointerCapture(e.pointerId)}catch{}});
 const ray=new T.Raycaster();cv.addEventListener('pointerup',e=>{const d=drag;drag=null;lxT=lyT=0;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(e.pointerType!=='mouse'&&d.m>40){(Math.abs(dx)>Math.abs(dy)?dx:dy)<0?next():prev();return}if(d.m>8)return;const s=S[cur];if(s?.G&&cur===2){ray.layers.set(1);ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);for(const h of ray.intersectObject(s.G,true)){let o=h.object;while(o&&!o.userData.go)o=o.parent;if(o){go(o.userData.go,1);return}}}e.clientX<innerWidth*.18?prev():next()});cv.addEventListener('pointercancel',()=>{drag=null;lxT=lyT=0});
 addEventListener('wheel',e=>{if(e.target.closest('#map,#notes')||!started||fade)return;if(wheelT<=0)busy=Math.round(uT);uT=clamp(uT+clamp(e.deltaY*(e.deltaMode?30:1),-120,120)*.0011,Math.max(0,Math.round(u)-1),Math.min(LAST,Math.round(u)+1));wheelT=.30},{passive:true});

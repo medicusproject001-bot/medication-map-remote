@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {url,V,vids,M,setup,INK,CREAM,txt,caps,face,frame,box,cyl,grp,at,board,video,capsule,chain,person,paint,glow,F} from './engine.js';
-import {count} from './count.js';import './film.js';import {S,HALLS} from './exhibits.js';
+import {count} from './count.js';import './film.js';import './arrows.js';import {S,HALLS} from './exhibits.js';
 import {initShelves,unit,flip,eye,NOISE} from './shelf.js';
 import {hero,writer} from './pills.js';
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,WALL=3.7,GAP=3.9,PI=Math.PI;
@@ -156,16 +156,16 @@ const queue=[];
 
 
 /* ---------- frame ---------- */
-const kv=new T.Vector3();let slow=0,fc=0;
+const kv=new T.Vector3();let slow=0,fc=0;const TT=5;/* exhibits hold still: idle time is frozen, only entrances play */
 function render(dt){if(count.frame(u)&&cur===0&&!anim)next();time.value+=dt;const t=time.value;stepAnim(dt);if(!anim){if(wheelT>0&&(wheelT-=dt)<=0){const f=uT-Math.floor(uT);uT=f<.26?Math.floor(uT):f>.74?Math.ceil(uT):Math.floor(uT)+.5}u+=(uT-u)*(1-Math.exp(-dt*5));if(Math.abs(uT-u)<4e-4)u=uT;dark+=(0-dark)*(1-Math.exp(-dt*4))}
  const near=Math.round(u);if(near!==cur)arrive(near);if(queue.length&&(!anim||queue.length>2)){const k=queue.shift();if(k<0){heroAt(-k-1);heroAt(-k)}else if(Math.abs(k-near)<4)build(k)}
  const k=1-Math.exp(-dt*4);sx+=(mx-sx)*k*.5;sy+=(my-sy)*k*.5;lx+=(lxT-lx)*k;ly+=(lyT-ly)*k;
- const p=path(u),f=u-Math.floor(u),rest=1-Math.min(1,Math.min(f,1-f)*8),s0=S[near],sway=calm?0:1;const push=rest*Math.sin(t*.16)*.035;
+ const p=path(u),f=u-Math.floor(u),rest=1-Math.min(1,Math.min(f,1-f)*8),s0=S[near],sway=0,push=0;
  cam.position.set(p[0]+Math.sin(p[3])*-push+Math.cos(p[3])*sx*.10*sway,p[1]+Math.sin(t*.5)*.006*sway-sy*.05,-(p[2]+Math.cos(p[3])*push+Math.sin(p[3])*-0)-Math.sin(p[3])*sx*.10*sway);
- const roll=calm?0:Math.sin(f*PI*2)*.022*(Math.floor(u)%2?1:-1)*(f>0?1:0);cam.rotation.set(p[4]-sy*.022+ly,p[3]-sx*.028+lx,roll,'YXZ');cam.updateMatrixWorld();
+ const roll=0;cam.rotation.set(p[4]-sy*.022+ly,p[3]-sx*.028+lx,roll,'YXZ');cam.updateMatrixWorld();
  const cy=-cam.position.z;water.position.z=cam.position.z-20;dust.material.uniforms.cz.value=cam.position.z;
  /* exhibits */
- S.forEach((s,i)=>{if(!s.G)return;const d=Math.abs(i-u);if(d<(s.type==='device'?.7:.36)&&s.t0===null)s.t0=t;if(s.t0!==null&&!s.done){if(!pose_(s,t-s.t0)&&t-s.t0>.2)s.done=1}for(const q of s.parts)if(q.o.visible||q.an==='none'){q.o.userData.tick?.(t,s.t0===null?0:calm?1:clamp((t-s.t0-q.d)/(q.an==='slow'?2.4:1.5),0,1));if(q.an==='float')q.o.position.y=q.o.position.y+(s.done?0:0),q.o.rotation.z=t*.3+q.d*4;for(const c of q.o.children)c.userData?.tick?.(t,s.t0===null?0:clamp((t-s.t0-q.d)/1.5,0,1))}s.G.visible=d<3.2});
+ S.forEach((s,i)=>{if(!s.G)return;const d=Math.abs(i-u);if(d<(s.type==='device'?.7:.36)&&s.t0===null)s.t0=t;if(s.t0!==null&&!s.done){if(!pose_(s,t-s.t0)&&t-s.t0>.2)s.done=1}for(const q of s.parts)if(q.o.visible||q.an==='none'){q.o.userData.tick?.(TT,s.t0===null?0:calm?1:clamp((t-s.t0-q.d)/(q.an==='slow'?2.4:1.5),0,1));if(q.an==='float')q.o.position.y=q.o.position.y+(s.done?0:0),q.o.rotation.z=q.d*4+.5;for(const c of q.o.children)c.userData?.tick?.(TT,s.t0===null?0:clamp((t-s.t0-q.d)/1.5,0,1))}s.G.visible=d<3.2});
  people.forEach((m,i)=>{m.rotation.z=Math.sin(t*1.1+i)*.012*sway;m.scale.y=m.scale.y>.5?1+Math.sin(t*1.7+i)*.006*sway:m.scale.y});
  for(const q of units){const d=q.y-cy;q.G.visible=d>-6&&d<30;q.G.userData.lod?.(Math.abs(d)<6)}
  gates.forEach(s=>{const d=s.y-cy;s.gate.visible=d>-9&&d<34;const a=ss(.9,3.2,d);s.film.material.opacity=d<0?0:a;s.film.visible=d>.9;if(s.words){s.words.material.opacity=ss(2.2,4.2,d-.9);s.words.visible=d>2.6}});{const s=S[1],d=s.y-cy;s.words.material.opacity=ss(1.6,3.4,d);s.words.visible=d>1.6}
@@ -177,12 +177,12 @@ function render(dt){if(count.frame(u)&&cur===0&&!anim)next();time.value+=dt;cons
  /* mirrored world, then the room */
  const hv=[];for(const[,h]of heroes){if(h.w.visible){h.w.visible=false;hv.push(h.w)}}water.visible=dust.visible=false;world.scale.y=-1;flip.value=-1;eye.value.set(cam.position.x,-cam.position.y,cam.position.z);world.updateMatrixWorld();const seeWater=Math.abs(Math.sin(cam.rotation.y))<.985||cam.fov>51;if(seeWater){R.setRenderTarget(rt);R.render(scene,cam)}world.scale.y=1;flip.value=1;eye.value.copy(cam.position);world.updateMatrixWorld();water.visible=dust.visible=true;hv.forEach(o=>o.visible=true);
  R.setRenderTarget(main);R.render(scene,cam);R.setRenderTarget(null);const U=fin.uniforms;U.foc.value=p[5];U.ap.value=dofOn?.55+.45*(1-rest):0;U.dark.value=dark;R.render(scr,ocam)}
-function loop(t){requestAnimationFrame(loop);const raw=Math.min(.3,(t-last)/1000);last=t;if(document.hidden||self.FILM?.on())return;const dt=Math.min(.05,raw);render(dt);if(++fc>90){slow=slow*.95+raw*.05;if(slow>.034&&fc>200){fc=0;if(dofOn&&ratio<.8)dofOn=false;else if(ratio>.55){ratio*=.82;size()}}}}
+function loop(t){requestAnimationFrame(loop);const raw=Math.min(.3,(t-last)/1000);last=t;if(document.hidden||self.FILM?.on())return;const dt=Math.min(.05,raw);render(dt);if(++fc>20){slow=slow*.93+raw*.07;if(slow>.034&&fc>60){fc=0;if(dofOn&&ratio<.8)dofOn=false;else if(ratio>.55){ratio*=.82;size()}}}}
 
 /* ---------- controls ---------- */
 function start(){if(started||$('go').disabled)return;started=true;$('veil').classList.add('off');const h=+(location.hash.match(/^#s(\d+)$/)||[])[1];cur=-1;for(const k in vids){vids[k].play().then(()=>{if(k!=='v-count.mp4'&&k!=='v-elder.mp4')vids[k].pause()}).catch(()=>{})}if(h>1&&h<=S.length){u=uT=h-1;dark=1}else dark=1;wake()}
 let idle;const wake=()=>{document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.add('idle'),3500)};
-$('go').onclick=start;addEventListener('pointermove',e=>{wake();if(e.pointerType==='mouse'){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1}if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.hypot(dx,dy));if(e.pointerType==='mouse'){lxT=clamp(dx/innerWidth*1.8,-1.1,1.1);lyT=clamp(dy/innerHeight*.9,-.45,.45)}}});
+$('go').onclick=start;addEventListener('pointermove',e=>{wake();if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.hypot(dx,dy));}});
 let drag=null;const cv=$('c');cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,m:0};try{cv.setPointerCapture(e.pointerId)}catch{}});
 const ray=new T.Raycaster();cv.addEventListener('pointerup',e=>{const d=drag;drag=null;lxT=lyT=0;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(e.pointerType!=='mouse'&&d.m>40){(Math.abs(dx)>Math.abs(dy)?dx:dy)<0?next():prev();return}if(d.m>8)return;const s=S[cur];if(s?.G&&cur===2){ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);for(const h of ray.intersectObject(s.G,true)){let o=h.object;while(o&&!o.userData.go)o=o.parent;if(o){go(o.userData.go-1,1);return}}}e.clientX<innerWidth*.18?prev():next()});cv.addEventListener('pointercancel',()=>{drag=null;lxT=lyT=0});
 addEventListener('wheel',e=>{if(e.target.closest('#map,#notes'))return;if(!started)return;if(anim){if(anim.fade)return;uT=u;anim=null}uT=clamp(uT+clamp(e.deltaY*(e.deltaMode?30:1),-160,160)*.00125,Math.max(0,Math.floor(u+1e-3)-1),Math.min(LAST,Math.ceil(u-1e-3)+1));wheelT=.55},{passive:true});
