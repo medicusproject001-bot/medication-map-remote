@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {url,V,vids,M,setup,INK,CREAM,txt,caps,lines,face,frame,box,cyl,grp,at,board,video,capsule,chain,person,paint,glow,F} from './engine.js';
-import {count} from './count.js';import './film.js';import './arrows.js';import {HALLS} from './exhibits.js';
+import {count} from './count.js';import './film.js';import './arrows.js';import {INTRO} from './intro.js';import {HALLS} from './exhibits.js';
 import {D as S,REFS,QUEST,TABLE,GANTT} from './slides2.js';
 import {initShelves,unit,flip,eye,NOISE} from './shelf.js';
 import {hero,cap,round,caplet,gel} from './pills.js';
@@ -16,13 +16,13 @@ const R=new T.WebGLRenderer({canvas:$('c'),powerPreference:'high-performance',an
 const scene=new T.Scene(),world=new T.Group(),cam=new T.PerspectiveCamera(50,1.6,.04,90);scene.add(world);
 /* studio reflections for gold, glass and pills */
 {const e=new T.Scene();e.background=new T.Color(.012,.018,.04);const p=(w,h,x,y,z,k,c=0xffffff)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};p(5,2.2,0,6,2,7);p(1.2,5,-6,1.5,3,5,0xdfe9ff);p(1.2,5,6,1.5,2,4,0xffd9ae);p(6,.7,0,1,7,2.4);p(8,1,0,-5,0,.5,0x8a5a30);p(3,3,0,2,-7,1.2,0x5a78c0);
- const g=new T.PMREMGenerator(R);scene.environment=g.fromScene(e,.02).texture}
+ const g=new T.PMREMGenerator(R);scene.environment=g.fromScene(e,.02).texture;INTRO.init(scene.environment)}
 /* ---------- loading ---------- */
 let n=0,N=12;const tick=()=>{$('msg').textContent=`Laying out the medicines, ${Math.min(++n,N)} of ${N}`};
 const json=u=>self.ASSETS?Promise.resolve(JSON.parse($(u).textContent)):fetch(u).then(r=>r.json()),TL=new T.TextureLoader();
 const tex=async u=>{const t=await TL.loadAsync(url(u));t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;tick();return t};
 for(const v of['v-elder','v-pills','v-doctor','v-ward','v-prescription','v-pharmacy','v-monitor','v-tablets','v-orbit']){const e=document.createElement('video');e.muted=true;e.playsInline=true;e.loop=v!=='v-count';e.preload='auto';e.src=url(v+'.mp4');vids[v+'.mp4']=e;const t=new T.VideoTexture(e);t.colorSpace=T.SRGBColorSpace;V[v+'.mp4']=t}
-const fonts=Promise.all(['600 40px "Playfair Display"','italic 600 40px "Playfair Display"','500 40px "EB Garamond"','italic 500 40px "EB Garamond"','600 40px "EB Garamond"'].map(f=>document.fonts.load(f)).concat(['400 40px Amiri','700 40px Amiri'].map(f=>document.fonts.load(f,'دوا')))).catch(()=>{}).then(tick);
+const fonts=Promise.all(['600 40px "Playfair Display"','italic 600 40px "Playfair Display"','500 40px "EB Garamond"','italic 500 40px "EB Garamond"','600 40px "EB Garamond"'].map(f=>document.fonts.load(f)).concat([document.fonts.load('500 40px "EB Garamond"','φάρμακον')],['400 40px Amiri','700 40px Amiri'].map(f=>document.fonts.load(f,'دوا')))).catch(()=>{}).then(tick);
 const [layout,lily,notes,labels,deckT,endT,gltf]=await Promise.all([json('layout.json'),json('lily.json'),json('notes.json'),tex('labels.jpg'),tex('deck-l0.jpg'),tex('end.jpg'),(self.ASSETS?new GLTFLoader().loadAsync(url('device.glb')):json('device.json').then(([b])=>new GLTFLoader().parseAsync(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer,''))).then(g=>(tick(),g)),fonts]);
 initShelves(layout,labels);
 
@@ -115,7 +115,7 @@ function build(i){const s=S[i];if(!s||s.gate||s.G)return;const tall=cam.aspect<1
      else txt(g,n+t,0,H/2,{s:Math.min(13,H*(t.length*5>W?.36:.5)),v:1,max:W-1,fit:2,maxh:H-2})});if(s.go){m.userData.go=s.go[k]}});y+=rows*rh}
  if(s.box){T_(FW,.42,0,y+.03,.55,(g,W,H)=>{g.shadowBlur=0;g.fillStyle=s.red?'#a81c14':'#101b3aee';g.beginPath();g.roundRect(0,0,W,H,7);g.fill();g.strokeStyle=s.red?'#ff8d7c':a;g.lineWidth=.7;g.beginPath();g.roundRect(.6,.6,W-1.2,H-1.2,6.5);g.stroke();const u=txt(g,s.box[0],8,5,{f:'t',s:11.4,c:s.red?'#fff':a,max:W-16,fit:1});const e=txt(g,s.box[1],8,u+2,{s:10.6,max:W-16,fit:1});if(s.box[2])txt(g,s.box[2],8,e+1,{s:8.6,c:'#cfc8ba',max:W-16,fit:1})});y+=bh}
  if(fh)T_(FW,.25,0,FH-.24,.6,(g,W,H)=>txt(g,s.foot,0,H/2,{s:9.8,i:1,c:'#e3d8bf',v:1,max:W-2,fit:2,maxh:H-1}));
- if(s.refs)[0,1].forEach(k=>T_(FW/2-.1,FH-y,k*FW/2,y+.02,.2+k*.1,(g,W)=>{let v=2;REFS.slice(k*7,k*7+7).forEach((r,n)=>{txt(g,k*7+n+1,11,v,{f:'t',s:7.2,c:a,a:'right'});v=txt(g,r,17,v,{s:7,max:W-19,lh:1.08})+3})}));
+ if(s.refs)[0,1].forEach(k=>T_(FW/2-.1,FH-y,k*FW/2,y+.02,.2+k*.1,(g,W)=>{let v=2;REFS.slice(k*7,k?99:7).forEach((r,n)=>{txt(g,k*7+n+1,11,v,{f:'t',s:7.2,c:a,a:'right'});v=txt(g,r,17,v,{s:7,max:W-19,lh:1.06})+2.3})}));
  if(s.refs)T_(FW/2-.1,.2,FW/2,FH-.28,.5,(g,W)=>txt(g,'Photos: Pexels · Background videos: Mixkit · MediBridge concept and character: team',17,1,{s:7.4,i:1,c:'#d5cebf',max:W-19,fit:2}));
  if(s.quest){T_(1.55,1.3,0,y+.1,.2,(g,W)=>{let v=txt(g,'9 questions · Egyptian Arabic',0,2,{f:'t',s:12.6,c:a,max:W,fit:2});v=txt(g,'optional and anonymous\nfill in or answer aloud',0,v+6,{s:11.4});txt(g,'Q5 is open-ended: the right action after a missed dose depends on the medicine. Never automatically double the next dose.',0,v+7,{s:9.8,i:1,c:'#d5cebf',max:W-2})});T_(2.3,FH-y,1.65,y,.26,(g,W)=>{g.direction='rtl';QUEST.forEach((q,n)=>txt(g,q,W-2,n?21+(n-1)*(((FH-y)*100-34)/(QUEST.length-2)):1,{a:'right',s:n?10.8:14,w:n?500:700,c:n?INK:a,max:W-4,fit:1}))})}
  if(s.table)TABLE.forEach(([v,n,q],k)=>{const rw=(FH-.30-y)/TABLE.length,yy=y+k*rw;O(small(k),.10,yy+rw/2,.02,.2+k*.04,.42,[.3+k,.5,-.8]);T_(FW-.24,rw,.24,yy,.22+k*.04,(g,W,H)=>{txt(g,v,0,H/2,{f:'t',s:12.6,c:a,v:1,max:72,fit:1});txt(g,n,78,H/2,{s:10.2,w:600,v:1,max:142,fit:1});txt(g,q,224,H/2,{s:8.8,c:'#d5cebf',v:1,max:W-226,fit:1})})}),T_(FW,.22,0,FH-.27,.6,(g,W)=>txt(g,'Not used as headlines (source check pending): RR ~0.88, 10–20% PIM reduction, 35–40% STOPP/START improvement, OR 0.39, MD −0.57, RR 1.14.',0,1,{s:7.6,i:1,c:'#c9c3b6',max:W-2,fit:2}));
@@ -148,8 +148,8 @@ const TT=5;let cur=-1,mx=0,my=0,sx=0,sy=0,lx=0,ly=0,lxT=0,lyT=0;
 let u=0,v=0,uT=0,soft=0,dark=1,fade=null,last=0,wheelT=0,busy=0;
 const q5=x=>x*x*x*(x*(x*6-15)+10),lerp=(a,b,t)=>a+(b-a)*t;
 function at_(q){const i=clamp(Math.floor(q),0,LAST-1),f=clamp(q-i,0,1),a=S[i],b=S[i+1],e=f*f*(3-2*f);return{y:lerp(a.y,b.y,f),x:lerp(a.x,b.x,e),w:lerp(a.w,b.w,e),f,i}}
-function go(i,jump){i=clamp(i,0,LAST);if(jump||Math.abs(i-u)>2.6){if(Math.abs(i-u)<.01)return;fade={to:i,t:0};return}uT=i}
-const next=()=>{if(!started)return start();if(fade)return;go(Math.min(Math.round(u)+2,Math.floor(uT+1e-3)+1))},prev=()=>{if(!fade)go(Math.ceil(uT-1e-3)-1)};
+function go(i,jump){INTRO.leave();i=clamp(i,0,LAST);if(jump||Math.abs(i-u)>2.6){if(Math.abs(i-u)<.01)return;fade={to:i,t:0};return}uT=i}
+const next=()=>{if(!started)return start();if(INTRO.next(cur))return;if(fade)return;go(Math.min(Math.round(u)+2,Math.floor(uT+1e-3)+1))},prev=()=>{if(INTRO.prev())return;if(!fade)go(Math.ceil(uT-1e-3)-1)};
 function move(dt){if(fade){fade.t+=dt;if(fade.t<.45)dark=Math.max(dark,q5(fade.t/.45));else{if(!fade.cut){fade.cut=1;const g=S[fade.to].gate;u=soft=Math.max(0,fade.to-(g?.25:.30));uT=fade.to;v=0;if(!fade.to)u=soft=0}dark=1-q5(clamp((fade.t-.45)/.8,0,1));if(fade.t>1.25)fade=null}if(fade&&!fade.cut)return}else dark+=(0-dark)*(1-Math.exp(-dt*3));
  if(calm){u=soft=uT;return}
  /* the target itself glides, then a critically damped spring follows it */
@@ -161,7 +161,7 @@ const queue=[];function arrive(i){cur=i;setTimeout(()=>dispatchEvent(new Event('
  S.forEach((q,k)=>{if(q.G&&(k<i-2||k>i+3))drop(k)});build(i);queue.length=0;queue.push(i+1,i-1,i+2);const on=new Set([HALLS[s.h].v,HALLS[S[Math.min(LAST,i+3)].h].v]);S.slice(Math.max(0,i-1),i+3).forEach(q=>{if(q.vid)on.add(q.vid);if(q.fin)on.add('v-elder.mp4')});for(const k in vids)if(k!=='v-count.mp4'){if(on.has(k)&&started)vids[k].play().catch(()=>{});else vids[k].pause()}if(s.type==='count'&&started){count.start()}}
 
 const tint=new T.Color();let slow=0,fc=0;
-function render(dt){if(count.frame(u)&&cur===0&&uT===0&&!fade)next();time.value+=dt;const t=time.value;move(dt);if(wheelT>0&&(wheelT-=dt)<=0)uT=Math.round(uT+clamp(uT-busy,-.3,.3)*.9);
+function render(dt){if(INTRO.on()){INTRO.frame();R.setRenderTarget(main);R.render(INTRO.scene,INTRO.cam);R.setRenderTarget(null);fin.uniforms.ap.value=0;fin.uniforms.dark.value=0;fin.uniforms.sc.value.set(0,0,1,0);R.render(scr,ocam);return}if(count.frame(u)&&cur===0&&uT===0&&!fade)next();time.value+=dt;const t=time.value;move(dt);if(wheelT>0&&(wheelT-=dt)<=0)uT=Math.round(uT+clamp(uT-busy,-.3,.3)*.9);
  const near=clamp(Math.round(u),0,LAST);if(rebuild){rebuild=0;S.forEach((q,k)=>drop(k));cur=-1}if(near!==cur)arrive(near);if(queue.length&&Math.abs(v)<.9){const k=queue.shift();if(S[k]&&Math.abs(k-near)<4)build(k)}
  const k=1-Math.exp(-dt*3);sx+=(mx-sx)*k;sy+=(my-sy)*k;lx+=(lxT-lx)*k;ly+=(lyT-ly)*k;const p=at_(u),sw=0,hum=Math.sin(PI*p.f),bank=clamp(v,-1,1);
  cam.position.set(p.x+sx*.10*sw+Math.sin(t*.23)*.012*sw,1.7-.05*hum*hum*(S[p.i].gate?.3:1)+Math.sin(t*.4)*.010*sw-sy*.05,-(p.y+Math.sin(t*.17)*.02*sw));cam.rotation.set(-sy*.022+ly+(S[near].gate?.05*(1-Math.min(1,Math.abs(u-near)*2.5)):0),p.w-sx*.03+lx,0,'YXZ');cam.updateMatrixWorld();
@@ -191,7 +191,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=
  if((k===' '||k==='Enter')&&e.target.closest?.('button'))return;if([' ','ArrowRight','ArrowDown','PageDown','Enter'].includes(k)){e.preventDefault();next()}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}else if(k==='Home')go(0,1);else if(k==='End')go(LAST,1);else if(e.code==='KeyN')tog('notes');else if(e.code==='KeyM')tog('map');else if(e.code==='KeyF')full();else if(e.code==='KeyL'){dofOn=!dofOn;ratio=dofOn?1:.7;size();rebuild=0}});
 $('msg').textContent='';$('go').disabled=false;arrive(0);
 self.SHOW={next,prev,go:i=>{if(!started)start();go(i,1)},state:()=>({i:cur}),list:S.map(s=>[s.t,s.h])};dispatchEvent(new Event('show'));
-self.__t={S,set(q){u=uT=soft=q;v=0;dark=0;fade=null;started=true;arrive(Math.round(q));[Math.floor(q),Math.ceil(q)].forEach(build);queue.length=0;render(.0001)},render,st:()=>({u:+u.toFixed(3),cur,anim:!!fade||Math.abs(u-uT)>.004,t:+time.value.toFixed(1),built:S.map((q,i)=>q.G?i:-1).filter(i=>i>=0),mem:R.info.memory,calls:R.info.render.calls})};
+self.__t={intro(k){INTRO.begin();for(let i=0;i<=k;i++){INTRO.set(i);INTRO.frame(1)}render(0);INTRO.frame(1);render(0)},S,set(q){u=uT=soft=q;v=0;dark=0;fade=null;started=true;arrive(Math.round(q));[Math.floor(q),Math.ceil(q)].forEach(build);queue.length=0;render(.0001)},render,st:()=>({u:+u.toFixed(3),cur,anim:!!fade||Math.abs(u-uT)>.004,t:+time.value.toFixed(1),built:S.map((q,i)=>q.G?i:-1).filter(i=>i>=0),mem:R.info.memory,calls:R.info.render.calls})};
 if(!location.hash.includes('still'))requestAnimationFrame(loop);document.body.dataset.ready=1}
 main().catch(e=>{console.error(e);$('msg').textContent='The 3D exhibition could not start. Try Chrome or Edge with graphics acceleration turned on.'});
 

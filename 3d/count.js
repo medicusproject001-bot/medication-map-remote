@@ -6,7 +6,7 @@ const css=document.createElement('style');css.textContent=`#cd{position:fixed;in
 document.head.append(css);document.body.append(el);
 const I=el.firstChild,N=el.querySelector('#cdn'),R=el.querySelector('#cdr'),cl=x=>Math.min(1,Math.max(0,x)),e=x=>{x=cl(x);return x*x*(3-2*x)};
 let t0=-1,done=true;
-export const count={start(){t0=performance.now();done=false},
+export const count={start(){t0=performance.now();done=false},stop(){t0=performance.now()-9000;done=true;el.style.display='none'},
  // u is the position along the walk; returns true once, when the count has run out
  frame(u){const o=1-e(u/.55);if(o<=0||t0<0){el.style.display='none';return false}
   const t=(performance.now()-t0)/1000,k=Math.min(4,Math.floor(t)),f=t-k;el.style.display='grid';el.style.opacity=o;I.style.opacity=e(t/.5)*(1-e((t-5)/.6));N.textContent=5-k;
