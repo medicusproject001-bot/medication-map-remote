@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Medication Map remote</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a1022"><meta name="robots" content="noindex"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="lib/fonts.css">
+<style>
+:root{color-scheme:dark;--ink:#f4ead6;--soft:#b9b8c2;--gold:#dcb56a;--line:#34426c}
+*{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none;background:#0a1022;color:var(--ink);font:500 18px/1.4 "EB Garamond",Georgia,serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{display:flex;flex-direction:column;gap:10px;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px;color:var(--soft)}
+#st.ok{color:#8ad9a0}#tm{font:600 22px "EB Garamond",Georgia,serif;font-variant-numeric:tabular-nums;color:var(--ink);background:none;border:0;min-height:44px;padding:0 4px}#tm.late{color:#ff9384}
+h1{font:600 25px/1.15 "Playfair Display",Georgia,serif;text-wrap:balance}
+#nx{color:var(--soft);font-size:16px;margin-top:3px}
+#notes{flex:1;overflow:auto;border-block:1px solid var(--line);padding:10px 2px;font-size:19px;color:#dfd8c8;-webkit-overflow-scrolling:touch}
+button{font:600 19px "EB Garamond",Georgia,serif;color:var(--ink);background:#152046;border:1px solid var(--line);border-radius:14px;min-height:52px;touch-action:manipulation}
+button:active{background:#22315f}
+.r{display:grid;gap:10px}.nav{grid-template-columns:1fr 1.9fr}.nav button{min-height:92px;font-size:24px}#next{background:var(--gold);color:#1c1306;border-color:var(--gold)}#next:active{background:#f0cc85}
+.low{grid-template-columns:1fr 1fr 1fr}.low button{font-size:17px}
+#laser{min-height:104px;font-size:21px;touch-action:none;border-color:#8e3029;background:#3a1420;position:relative;overflow:hidden}#laser small{display:block;font:500 15px "EB Garamond",Georgia,serif;color:#e7b9b2;margin-top:3px}#laser.on{background:#c22a1d;border-color:#ff7a6c}#laser.on small{color:#fff}
+#laser.pad{min-height:190px}#dt{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:#fff;box-shadow:0 0 18px 8px #ff4a38;display:none;pointer-events:none}.pad.on #dt{display:block}
+#list,#join{position:fixed;inset:0;background:#0a1022;overflow:auto;padding:max(18px,env(safe-area-inset-top)) 18px 28px;display:none;z-index:3}#list.show{display:block}#join.show{display:grid;place-content:center;text-align:center;gap:14px}
+#list h2{font:600 20px "Playfair Display",Georgia,serif;color:var(--gold);margin:20px 0 4px}#list .i{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 2px;font-weight:500}#list .i.on{color:var(--gold)}#cl{position:sticky;top:0;width:100%;z-index:1}
+@media(orientation:landscape) and (max-height:480px){body{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;}#notes{grid-row:3}.pn{grid-column:2;grid-row:1/4;align-self:end}}
+</style>
+</head>
+<body>
+<header><span id="st" role="status">Connecting</span><button id="tm" type="button" aria-label="Timer, tap to start or pause, hold to reset">00:00</button></header>
+<section><h1 id="ti">The Medication Map</h1><p id="nx"></p></section>
+<div id="notes">Your notes for each slide show here, only on this phone.</div>
+<div class="pn r"><button id="laser" type="button">Laser<small id="lh">Hold and aim the phone at the screen</small><i id="dt"></i></button>
+<div class="r low"><button id="md" type="button">Use touch</button><button id="bk" type="button">Black screen</button><button id="al" type="button">All slides</button></div>
+<div class="r nav"><button id="prev" type="button">Back</button><button id="next" type="button">Next</button></div></div>
+<section id="list"><button id="cl" type="button">Close</button><div id="li"></div></section>
+<section id="join"><h1>Scan the code</h1><p>On the laptop, open the show and press C, then scan the code with this phone.</p></section>
+<script src="lib/peerjs.min.js"></script><script src="lib/mqtt.min.js"></script>
+<script type="module">
+import {link} from './link.js';
+const $=i=>document.getElementById(i),SEC=['Opening','Problem','Evidence','Goal','Deliverables','Plan','Impact','Archive'];let code=location.hash.slice(1);
+try{if(/^[\w-]+\.[\w-]+$/.test(code))localStorage.setItem('mm3d-phone',code);else code=localStorage.getItem('mm3d-phone')||''}catch{}
+let L,cur=-1,list=[],notes=[],beat=0;fetch('notes.json').then(r=>r.json()).then(n=>{notes=n;show()}).catch(()=>{});
+const buzz=n=>{try{navigator.vibrate?.(n||14)}catch{}},send=m=>L?.send(m);
+function show(){if(cur<0)return;$('ti').textContent=list[cur]?.[0]||'The Medication Map';$('nx').textContent=`${cur+1} of ${list.length||47}`+(list[cur+1]?` · Next: ${list[cur+1][0]}`:'');$('notes').textContent=notes[cur]||'No notes for this slide.'}
+function got(m){if(m.t==='road'){send({t:'hi'});return}beat=Date.now();$('st').textContent='Connected';$('st').className='ok';if(m.t==='list'&&Array.isArray(m.list)){list=m.list;const d=$('li');d.replaceChildren();let h=-1;list.forEach(([t,s],i)=>{if(s!==h){h=s;const e=document.createElement('h2');e.textContent=SEC[s]||'';d.append(e)}const b=document.createElement('button');b.type='button';b.className='i';b.textContent=`${i+1}  ${t}`;b.onclick=()=>{buzz();send({t:'go',i});$('list').classList.remove('show')};d.append(b)});show()}
+ if(m.t==='state'){if(m.i!==cur){cur=m.i;$('notes').scrollTop=0;show();[...document.querySelectorAll('.i')].forEach((b,i)=>b.classList.toggle('on',i===cur))}$('bk').textContent=m.black?'Show screen':'Black screen'}}
+if(!code)$('join').classList.add('show');else link(code,false,got).then(l=>{L=l;send({t:'hi'})}).catch(()=>$('join').classList.add('show'));
+setInterval(()=>{send({t:'hi2'});if(Date.now()-beat>9000){$('st').textContent=navigator.onLine?'Looking for the laptop':'This phone is offline';$('st').className=''}},3000);
+$('next').onclick=()=>{buzz();send({t:'next'});if(!t0&&!acc)timer()};$('prev').onclick=()=>{buzz();send({t:'prev'})};$('bk').onclick=()=>{buzz();send({t:'black'})};$('al').onclick=()=>$('list').classList.add('show');$('cl').onclick=()=>$('list').classList.remove('show');
+/* timer: tap to start or pause, hold to reset; turns red after 15 minutes */
+let t0=0,acc=0,hold;const timer=()=>{if(t0){acc+=Date.now()-t0;t0=0}else t0=Date.now()},tk=()=>{const s=(acc+(t0?Date.now()-t0:0))/1000|0;$('tm').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('tm').classList.toggle('late',s>=900)};setInterval(tk,500);let was=false;$('tm').onpointerdown=()=>{was=false;hold=setTimeout(()=>{was=true;t0=acc=0;tk();buzz(40)},700)};$('tm').onpointerup=()=>clearTimeout(hold);$('tm').onclick=()=>{if(!was){timer();tk()}};
+/* laser: aim with the motion sensor, or a touch pad */
+const Z=$('laser');let touch=false,live=false,ref=null,x=.5,y=.5,sx=.5,sy=.5,o=null,last=0,asked=false;
+addEventListener('deviceorientation',e=>{if(e.alpha===null||e.beta===null)return;o=[e.alpha,e.beta];if(!live||touch)return;if(!ref){ref=[...o];return}let a=o[0]-ref[0];a=((a+540)%360)-180;x=Math.min(1,Math.max(0,.5-a/38));y=Math.min(1,Math.max(0,.5-(o[1]-ref[1])/24));point()});
+const point=f=>{const n=performance.now();if(!f&&n-last<30)return;last=n;sx+=(x-sx)*.55;sy+=(y-sy)*.55;send({t:'laser',on:1,x:+sx.toFixed(4),y:+sy.toFixed(4)})};
+const mode=t=>{touch=t;Z.classList.toggle('pad',t);$('md').textContent=t?'Use aiming':'Use touch';$('lh').textContent=t?'Slide a finger in this box':'Hold and aim the phone at the screen'};$('md').onclick=()=>{buzz();mode(!touch)};
+const pad=e=>{const r=Z.getBoundingClientRect();x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));$('dt').style.left=x*100+'%';$('dt').style.top=y*100+'%'};
+let dn=0;for(const n of['pointerup','pointercancel'])Z.addEventListener(n,()=>dn=0);
+Z.addEventListener('pointerdown',async e=>{e.preventDefault();Z.setPointerCapture(e.pointerId);dn=1;if(!touch&&!asked&&typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){asked=true;try{if(await DeviceOrientationEvent.requestPermission()!=='granted'){mode(true);return}}catch{mode(true);return}if(!dn)return}
+ live=true;ref=null;x=y=sx=sy=.5;Z.classList.add('on');buzz();if(touch){pad(e);sx=x;sy=y}else setTimeout(()=>{if(live&&!o){mode(true);$('lh').textContent='No motion sensor here, so slide a finger in this box'}},700);point(1)});
+Z.addEventListener('pointermove',e=>{if(live&&touch){pad(e);point()}});const off=()=>{if(!live)return;live=false;Z.classList.remove('on');send({t:'laser',on:0});setTimeout(()=>{if(!live)send({t:'laser',on:0})},150)};Z.addEventListener('pointerup',off);Z.addEventListener('pointercancel',off);Z.oncontextmenu=e=>e.preventDefault();setInterval(()=>{if(live)point(1)},400);
+let wl;const wake=async()=>{try{if(document.visibilityState==='visible')wl=await navigator.wakeLock?.request('screen')}catch{}};wake();addEventListener('pointerdown',()=>{if(!wl||wl.released)wake()});document.addEventListener('visibilitychange',()=>{if(document.hidden)off();else wake()});
+</script>
+</body>
+</html>

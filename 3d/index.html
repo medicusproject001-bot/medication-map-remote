@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Medication Map</title>
+<meta name="claude:search" content="A 3D museum version of the MED411 presentation The Medication Map, on medication safety for older adults with polypharmacy. You walk a night pharmacy corridor over dark water, and each slide is its own exhibit: jars, gauges, blister packs, drawers, flags, clocks and gilded video frames. Moves with arrow keys, a clicker, scroll or touch. A virtual exhibition, WebGL slide deck and interactive talk.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="lib/fonts.css">
+<style>
+:root{color-scheme:dark;--ink:#f4ead6;--soft:#b9b3a6;--acc:#d8b36a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#05060a;color:var(--ink);font:500 17px/1.45 "EB Garamond",Georgia,serif}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#veil{position:fixed;inset:0;background:#05060a;display:grid;place-content:center;text-align:center;gap:14px;z-index:5;transition:opacity .9s,visibility .9s;padding:20px}
+#veil.off{opacity:0;visibility:hidden}
+#veil h1{font:600 clamp(38px,6vw,84px)/1.05 "Playfair Display",Georgia,serif}
+#veil p{font-size:19px;color:var(--soft)}
+#go{justify-self:center;margin-top:8px;font:600 20px "EB Garamond",Georgia,serif;color:#1a1208;background:var(--acc);border:0;min-height:48px;padding:0 30px}
+#go[disabled]{opacity:.35}
+nav{position:fixed;z-index:3;left:0;right:0;bottom:0;display:flex;align-items:center;gap:4px;padding:10px max(14px,2vw);background:linear-gradient(#05060a00,#05060ad0);transition:opacity .5s}
+.idle nav{opacity:0}
+nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--soft);font:500 17px "EB Garamond",Georgia,serif;min-height:44px;padding:0 10px;white-space:nowrap}
+nav button:hover,nav button.on{color:var(--ink)}nav button.on{border-color:var(--acc)}
+nav #n{margin-left:auto;font-variant-numeric:tabular-nums}
+#secs{display:flex;overflow-x:auto;scrollbar-width:none}
+#notes,#map{position:fixed;z-index:4;background:#0a0f1df5;border:1px solid #39466b;visibility:hidden;opacity:0;transition:opacity .25s,visibility .25s}
+#notes.show,#map.show{visibility:visible;opacity:1}
+#notes{left:max(14px,2vw);right:max(14px,2vw);bottom:66px;max-height:40vh;overflow:auto;padding:16px 20px;font-size:19px}
+#map{inset:4vh 4vw 70px;overflow:auto;padding:22px}
+#map h2{font:600 30px "Playfair Display",Georgia,serif;margin-bottom:12px}
+#map ol{list-style:none;padding:0;columns:260px;column-gap:28px}
+#map li{break-inside:avoid}#map li button{width:100%;text-align:left;background:none;border:0;border-top:1px solid #2a3553;color:var(--ink);font:500 17px "EB Garamond",Georgia,serif;min-height:44px;display:flex;gap:10px;align-items:center}
+#map li button:hover{color:var(--acc)}#map i{font-style:normal;width:2em;color:var(--soft)}
+#sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+@media(max-width:760px){nav button{padding:0 7px;font-size:15px}#bn{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="3D exhibition"></canvas>
+<div id="veil"><h1>The Medication Map</h1><p id="msg" role="status">Hanging the exhibits</p><button id="go" type="button" disabled>Enter</button><p>Arrow keys, clicker, scroll or swipe to walk. N for notes, M for the map, F for full screen, C to connect a phone.</p></div>
+<div id="sr" aria-live="polite"></div>
+<aside id="notes" aria-label="Speaker notes"></aside>
+<section id="map" aria-label="All exhibits"><h2>All exhibits</h2><ol id="ml"></ol></section>
+<nav><div id="secs"></div><button id="n" type="button" title="Map (M)"></button><button id="bn" type="button">Notes</button><button id="bf" type="button">Full screen</button></nav>
+<!--DATA-->
+<script src="lib/peerjs.min.js"></script><script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script>
+<script type="module" src="control.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
