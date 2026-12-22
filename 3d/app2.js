@@ -28,7 +28,7 @@ initShelves(layout,labels);
 
 /* ---------- the walk: one stop per slide, straight down the corridor ---------- */
 const time={value:0},ACC={value:new T.Color('#dcb56a')};let GD=6.1,started=false,rebuild=0;
-{let h=-1,y=0,k=0;S.forEach((s,i)=>{if(s.gate)h=s.fin?9:h+1;s.h=Math.max(0,h);s.y=y;y+=s.gate?10.4:7.4;if(s.gate){s.type=i?'gate':'count';s.name=s.t;s.x=0;s.w=0}else{const d=k++%2?-1:1;s.x=-.55*d;s.w=.27*d}})}
+{let h=-1,y=0,k=0;S.forEach((s,i)=>{if(s.gate)h=s.fin?8:h+1;s.h=Math.max(0,h);s.y=y;y+=s.gate?10.4:7.4;if(s.gate){s.type=i?'gate':'count';s.name=s.t;s.x=0;s.w=0}else{const d=k++%2?-1:1;s.x=-.55*d;s.w=.27*d}})}
 const DV=S.findIndex(s=>s.device),LAST=S.length-1,END=S[LAST].y+13;const gates=S.filter(s=>s.gate).map(s=>(s.stop=s.y,Object.assign(Object.create(s),{y:s.y+6.1,src:s})));
 const WV=`varying vec3 p;uniform float flip;void main(){vec4 w=modelMatrix*vec4(position,1.);p=w.xyz;p.y*=flip;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const P0=4.3;
@@ -61,7 +61,7 @@ const AR=2.35,AH=5.42;gates.forEach(s=>{const a=HALLS[s.fin?0:s.h].a,sh=new T.Sh
  G.position.copy(P(0,s.y,0));world.add(G);s.gate=G;
  if(s.type!=='count'){const W=4.9,H=3.1,f=face(W,H,(g,w,h)=>{const sh=k=>{g.shadowColor='#000b';g.shadowBlur=k};sh(26);
    if(s.fin){caps(g,'Take-home message',w/2,26,{a:'center',s:11,c:a});txt(g,'Every medicine, mapped.',w/2,46,{f:'t',s:33,a:'center',max:w});const u=txt(g,'Accurate lists + patient education + a team that reviews and deprescribes = safer medicines for older adults.',w/2,112,{s:19,a:'center',max:w-90});txt(g,'Thank you. Questions?',w/2,u+16,{f:'t',i:1,s:26,a:'center',c:a})}
-   else{caps(g,`Part ${+s.no} of 8`,w/2,4,{a:'center',s:11,c:'#f1e6d0'});txt(g,s.no,w/2,18,{f:'t',s:126,a:'center',c:a});const e=txt(g,s.name,w/2,156,{f:'t',s:38,a:'center',max:w-70,lh:1.08,fit:2});txt(g,s.q,w/2,e+10,{f:'b',i:1,s:19.5,a:'center',max:w-20,fit:1})}});f.position.set(0,s.fin?2.15:2.0,.95);f.material.depthWrite=true;f.material.alphaTest=.25;G.add(f);f.layers.set(1);f.material.depthTest=false;s.words=f}});
+   else{caps(g,`Part ${+s.no} of 7`,w/2,4,{a:'center',s:11,c:'#f1e6d0'});txt(g,s.no,w/2,18,{f:'t',s:126,a:'center',c:a});const e=txt(g,s.name,w/2,156,{f:'t',s:38,a:'center',max:w-70,lh:1.08,fit:2});txt(g,s.q,w/2,e+10,{f:'b',i:1,s:19.5,a:'center',max:w-20,fit:1})}});f.position.set(0,s.fin?2.15:2.0,.95);f.material.depthWrite=true;f.material.alphaTest=.25;G.add(f);f.layers.set(1);f.material.depthTest=false;s.words=f}});
 
 gates.forEach(g=>{const s=g.src;s.gateG=g.gate;s.film=g.film;s.words=g.words;s.gy=g.y});
 /* ---------- lilies and water ---------- */
@@ -155,7 +155,7 @@ function move(dt){if(fade){fade.t+=dt;if(fade.t<.45)dark=Math.max(dark,q5(fade.t
  /* the target itself glides, then a critically damped spring follows it */
  soft+=(uT-soft)*(1-Math.exp(-dt*4.2));const w=3.4,n=4;for(let k=0;k<n;k++){const h=dt/n;v+=(w*w*(soft-u)-2*w*v)*h;u+=v*h}if(Math.abs(uT-u)<2e-4&&Math.abs(v)<2e-4){u=soft=uT;v=0}}
 
-const secs=$('secs');HALLS.slice(0,9).forEach((h,i)=>{const b=document.createElement('button');b.type='button';b.textContent=h.n;b.onclick=()=>go(S.findIndex(s=>s.h===i),1);secs.append(b)});
+const secs=$('secs');HALLS.slice(0,8).forEach((h,i)=>{const b=document.createElement('button');b.type='button';b.textContent=h.n;b.onclick=()=>go(S.findIndex(s=>s.h===i),1);secs.append(b)});
 S.forEach((s,i)=>{const l=document.createElement('li'),b=document.createElement('button'),k=document.createElement('i');b.type='button';k.textContent=i+1;b.append(k,s.t);b.onclick=()=>{$('map').classList.remove('show');go(i,1)};l.append(b);$('ml').append(l)});
 const queue=[];function arrive(i){cur=i;setTimeout(()=>dispatchEvent(new Event('show')));const s=S[i];$('n').textContent=`${i+1} / ${S.length}`;[...secs.children].forEach((b,k)=>b.classList.toggle('on',k===s.h));document.documentElement.style.setProperty('--acc',HALLS[s.h].a);setCursor(HALLS[s.h].a);$('notes').textContent=notes[i]||'No notes for this one.';$('sr').textContent=`${i+1}. ${s.t}. ${notes[i]||''}`;try{history.replaceState(null,'','#s'+(i+1))}catch{}
  S.forEach((q,k)=>{if(q.G&&(k<i-2||k>i+3))drop(k)});build(i);queue.length=0;queue.push(i+1,i-1,i+2);const on=new Set([HALLS[s.h].v,HALLS[S[Math.min(LAST,i+3)].h].v]);S.slice(Math.max(0,i-1),i+3).forEach(q=>{if(q.vid)on.add(q.vid);if(q.fin)on.add('v-elder.mp4')});for(const k in vids)if(k!=='v-count.mp4'){if(on.has(k)&&started)vids[k].play().catch(()=>{});else vids[k].pause()}if(s.type==='count'&&started){count.start()}}
