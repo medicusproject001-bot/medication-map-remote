@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {url,V,vids,M,setup,INK,CREAM,txt,caps,face,frame,box,cyl,grp,at,board,video,capsule,chain,person,paint,glow,F} from './engine.js';
-import {S,HALLS} from './exhibits.js';
+import {count} from './count.js';import {S,HALLS} from './exhibits.js';
 import {initShelves,unit,flip,eye,NOISE} from './shelf.js';
 import {hero,writer} from './pills.js';
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,WALL=3.7,GAP=3.9,PI=Math.PI;
@@ -21,7 +21,7 @@ const scene=new T.Scene(),world=new T.Group(),cam=new T.PerspectiveCamera(50,1.6
 let n=0,N=12;const tick=()=>{$('msg').textContent=`Hanging the exhibits, ${Math.min(++n,N)} of ${N}`};
 const json=u=>self.ASSETS?Promise.resolve(JSON.parse($(u).textContent)):fetch(u).then(r=>r.json()),TL=new T.TextureLoader();
 const tex=async u=>{const t=await TL.loadAsync(url(u));t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;tick();return t};
-for(const v of['v-count','v-elder','v-pills','v-doctor','v-ward','v-prescription','v-pharmacy','v-monitor','v-tablets','v-orbit']){const e=document.createElement('video');e.muted=true;e.playsInline=true;e.loop=v!=='v-count';e.preload='auto';e.src=url(v+'.mp4');vids[v+'.mp4']=e;const t=new T.VideoTexture(e);t.colorSpace=T.SRGBColorSpace;V[v+'.mp4']=t}
+for(const v of['v-elder','v-pills','v-doctor','v-ward','v-prescription','v-pharmacy','v-monitor','v-tablets','v-orbit']){const e=document.createElement('video');e.muted=true;e.playsInline=true;e.loop=v!=='v-count';e.preload='auto';e.src=url(v+'.mp4');vids[v+'.mp4']=e;const t=new T.VideoTexture(e);t.colorSpace=T.SRGBColorSpace;V[v+'.mp4']=t}
 const fonts=Promise.all(['600 40px "Playfair Display"','italic 600 40px "Playfair Display"','500 40px "EB Garamond"','italic 500 40px "EB Garamond"','600 40px "EB Garamond"'].map(f=>document.fonts.load(f)).concat(['400 40px Amiri','700 40px Amiri'].map(f=>document.fonts.load(f,'دوا')))).catch(()=>{}).then(tick);
 const [layout,lily,notes,labels,deckT,endT,gltf]=await Promise.all([json('layout.json'),json('lily.json'),json('notes.json'),tex('labels.jpg'),tex('deck-l0.jpg'),tex('end.jpg'),(self.ASSETS?new GLTFLoader().loadAsync(url('device.glb')):json('device.json').then(([b])=>new GLTFLoader().parseAsync(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer,''))).then(g=>(tick(),g)),fonts]);
 initShelves(layout,labels);
@@ -65,7 +65,7 @@ const AR=2.35,AH=5.42;gates.forEach(s=>{const a=HALLS[s.fin?0:s.h].a,sh=new T.Sh
 #include <colorspace_fragment>
 }`}),w=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.35,bevelEnabled:false,curveSegments:48}),m);
  const pts=[];for(let i=0;i<=6;i++)pts.push(new T.Vector3(-AR,(AH-AR)*i/6,0));for(let i=1;i<=40;i++){const t=PI-i/40*PI;pts.push(new T.Vector3(Math.cos(t)*AR,AH-AR+Math.sin(t)*AR,0))}for(let i=5;i>=0;i--)pts.push(new T.Vector3(AR,(AH-AR)*i/6,0));const cv=new T.CatmullRomCurve3(pts,false,'centripetal'),G=grp(w,at(new T.Mesh(new T.TubeGeometry(cv,140,.075,12),M.gold),0,0,.37),at(new T.Mesh(new T.TubeGeometry(cv,140,.028,8),M.brass),0,0,.45));
- const v=video(s.type==='count'?'v-count.mp4':s.fin?'v-elder.mp4':HALLS[s.h].v,AR*2,AH,{arch:1,bare:1,k:s.type==='count'?1:s.fin?.36:.62,ox:s.type==='count'?-.0:s.fin?-.02:0});v.position.set(0,AH/2,.12);G.add(v);s.film=v;
+ const v=video(s.fin?'v-elder.mp4':HALLS[s.h].v,AR*2,AH,{arch:1,bare:1,k:s.fin?.36:.62,ox:s.fin?-.02:0});v.position.set(0,AH/2,.12);G.add(v);s.film=v;
  G.position.copy(P(0,s.y,0));world.add(G);s.gate=G;
  if(s.type!=='count'){const W=4.9,H=3.1,f=face(W,H,(g,w,h)=>{const sh=k=>{g.shadowColor='#000b';g.shadowBlur=k};sh(26);
    if(s.fin){caps(g,'Take-home message',w/2,26,{a:'center',s:11,c:a});txt(g,'Every medicine, mapped.',w/2,46,{f:'t',s:33,a:'center',max:w});const u=txt(g,'Accurate lists + patient education + a team that reviews and deprescribes = safer medicines for older adults.',w/2,112,{s:19,a:'center',max:w-90});txt(g,'Thank you. Questions?',w/2,u+16,{f:'t',i:1,s:26,a:'center',c:a})}
@@ -150,14 +150,14 @@ const secs=$('secs');HALLS.slice(0,7).forEach((h,i)=>{const b=document.createEle
 S.forEach((s,i)=>{const l=document.createElement('li'),b=document.createElement('button'),k=document.createElement('i');b.type='button';k.textContent=i+1;b.append(k,s.t);b.onclick=()=>{$('map').classList.remove('show');go(i,1)};l.append(b);$('ml').append(l)});
 function arrive(i){cur=i;setTimeout(()=>dispatchEvent(new Event('show')));const s=S[i];$('n').textContent=`${i+1} / ${S.length}`;[...secs.children].forEach((b,k)=>b.classList.toggle('on',k===s.h));document.documentElement.style.setProperty('--acc',HALLS[s.h].a);setCursor(HALLS[s.h].a);$('notes').textContent=notes[i]||'No notes for this one.';$('sr').textContent=`${i+1}. ${s.t}. ${notes[i]||''}`;try{history.replaceState(null,'','#s'+(i+1))}catch{}
  const want=[i,i+1,i-1,i+2];S.forEach((q,k)=>{if(q.G&&(k<i-2||k>i+3))drop(k)});for(const[k,h]of heroes)if(k<i-2||k>i+2){world.remove(h.G);h.w.userData.u.map.value.dispose();heroes.delete(k)}want.forEach((k,j)=>{if(S[k]&&!S[k].G)j?queue.push(k):build(k)});queue.push(-i-1);
- const on=new Set();S.slice(Math.max(0,i-1),i+3).forEach(q=>{q.vs?.forEach(v=>on.add(v));if(q.gate)on.add(q.type==='count'?'':q.fin?'v-elder.mp4':HALLS[q.h].v);if(q.b)on.add(HALLS[q.h].v)});for(const k in vids)if(k!=='v-count.mp4'){if(on.has(k)&&started)vids[k].play().catch(()=>{});else vids[k].pause()}
- if(s.type==='count'&&started){vids['v-count.mp4'].currentTime=0;vids['v-count.mp4'].play().catch(()=>{})}}
+ const on=new Set();S.slice(Math.max(0,i-1),i+3).forEach(q=>{q.vs?.forEach(v=>on.add(v));if(q.gate)on.add(q.fin?'v-elder.mp4':HALLS[q.h].v);if(q.b)on.add(HALLS[q.h].v)});for(const k in vids)if(k!=='v-count.mp4'){if(on.has(k)&&started)vids[k].play().catch(()=>{});else vids[k].pause()}
+ if(s.type==='count'&&started){count.start()}}
 const queue=[];
-vids['v-count.mp4'].addEventListener('ended',()=>{if(cur===0&&!anim)next()});
+
 
 /* ---------- frame ---------- */
 const kv=new T.Vector3();let slow=0,fc=0;
-function render(dt){time.value+=dt;const t=time.value;stepAnim(dt);if(!anim){if(wheelT>0&&(wheelT-=dt)<=0){const f=uT-Math.floor(uT);uT=f<.26?Math.floor(uT):f>.74?Math.ceil(uT):Math.floor(uT)+.5}u+=(uT-u)*(1-Math.exp(-dt*5));if(Math.abs(uT-u)<4e-4)u=uT;dark+=(0-dark)*(1-Math.exp(-dt*4))}
+function render(dt){if(count.frame(u)&&cur===0&&!anim)next();time.value+=dt;const t=time.value;stepAnim(dt);if(!anim){if(wheelT>0&&(wheelT-=dt)<=0){const f=uT-Math.floor(uT);uT=f<.26?Math.floor(uT):f>.74?Math.ceil(uT):Math.floor(uT)+.5}u+=(uT-u)*(1-Math.exp(-dt*5));if(Math.abs(uT-u)<4e-4)u=uT;dark+=(0-dark)*(1-Math.exp(-dt*4))}
  const near=Math.round(u);if(near!==cur)arrive(near);if(queue.length&&(!anim||queue.length>2)){const k=queue.shift();if(k<0){heroAt(-k-1);heroAt(-k)}else if(Math.abs(k-near)<4)build(k)}
  const k=1-Math.exp(-dt*4);sx+=(mx-sx)*k*.5;sy+=(my-sy)*k*.5;lx+=(lxT-lx)*k;ly+=(lyT-ly)*k;
  const p=path(u),f=u-Math.floor(u),rest=1-Math.min(1,Math.min(f,1-f)*8),s0=S[near],sway=calm?0:1;const push=rest*Math.sin(t*.16)*.035;

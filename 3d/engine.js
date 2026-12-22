@@ -51,7 +51,7 @@ export function capsule(L,r,a,b,rough=.22){const mk=(s,c)=>{const p=[];for(let i
 export function jar(r,h,level,col,draw){const G=new T.Group(),gl=mesh(new T.LatheGeometry([[0,0],[r*.94,0],[r,.02],[r,h*.80],[r*.86,h*.9],[r*.70,h*.94],[r*.70,h]].map(a=>new T.Vector2(...a)),48),M.glass),H=h*.82,li=cyl(r*.93,1,paint(col,.15),r*.93,48),top=at(cyl(r*.76,h*.05,M.gold),0,h*1.02),knob=at(mesh(new T.SphereGeometry(r*.2,24,16),M.gold),0,h*1.09);
   gl.renderOrder=3;li.geometry.translate(0,.5,0);li.position.y=.015;li.scale.y=.001;G.add(li,gl,top,knob);
   if(draw){const a=1.75,w=r*a,lh=h*.42,l=mesh(new T.CylinderGeometry(r+.004,r+.004,lh,32,1,true,-a/2,a),new T.MeshBasicMaterial({map:canvas(w,lh,draw)}));l.position.y=h*.40;G.add(l)}
-  G.userData.tick=(t,p)=>{li.scale.y=Math.max(.001,level*H*Math.min(1,p*1.05))};return G}
+  li.visible=level>0;G.userData.tick=(t,p)=>{li.scale.y=Math.max(.001,level*H*Math.min(1,p*1.05))};return G}
 export function gauge(r,lo,hi,max,col,label){const G=new T.Group(),A=v=>Math.PI*1.25-v/max*Math.PI*1.5;
   G.add(at(cyl(r,.05,M.brass),0,0,.025));G.children[0].rotation.x=Math.PI/2;const ring=at(mesh(new T.TorusGeometry(r,.032,16,72),M.gold),0,0,.05);
   const f=face(r*2,r*2,(g,W)=>{const c=W/2;g.fillStyle=CREAM;g.beginPath();g.arc(c,c,c-1,0,7);g.fill();g.lineCap='butt';g.strokeStyle='#cdbf9d';g.lineWidth=c*.13;g.beginPath();g.arc(c,c,c*.74,-A(0),-A(max));g.stroke();g.strokeStyle=col;g.beginPath();g.arc(c,c,c*.74,-A(lo),-A(hi));g.stroke();g.strokeStyle=DARK;for(let i=0;i<=10;i++){const a=-A(max*i/10);g.lineWidth=i%5?.4:.9;g.beginPath();g.moveTo(c+Math.cos(a)*c*.84,c+Math.sin(a)*c*.84);g.lineTo(c+Math.cos(a)*c*.93,c+Math.sin(a)*c*.93);g.stroke()}txt(g,label,c,W*.655,{f:'t',s:W*.15,c:DARK,a:'center',max:W*.52,fit:1})});f.position.z=.056;
