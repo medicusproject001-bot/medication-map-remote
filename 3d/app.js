@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {url,V,vids,M,setup,INK,CREAM,txt,caps,face,frame,box,cyl,grp,at,board,video,capsule,chain,person,paint,glow,F} from './engine.js';
-import {count} from './count.js';import {S,HALLS} from './exhibits.js';
+import {count} from './count.js';import './film.js';import {S,HALLS} from './exhibits.js';
 import {initShelves,unit,flip,eye,NOISE} from './shelf.js';
 import {hero,writer} from './pills.js';
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,WALL=3.7,GAP=3.9,PI=Math.PI;
@@ -177,7 +177,7 @@ function render(dt){if(count.frame(u)&&cur===0&&!anim)next();time.value+=dt;cons
  /* mirrored world, then the room */
  const hv=[];for(const[,h]of heroes){if(h.w.visible){h.w.visible=false;hv.push(h.w)}}water.visible=dust.visible=false;world.scale.y=-1;flip.value=-1;eye.value.set(cam.position.x,-cam.position.y,cam.position.z);world.updateMatrixWorld();const seeWater=Math.abs(Math.sin(cam.rotation.y))<.985||cam.fov>51;if(seeWater){R.setRenderTarget(rt);R.render(scene,cam)}world.scale.y=1;flip.value=1;eye.value.copy(cam.position);world.updateMatrixWorld();water.visible=dust.visible=true;hv.forEach(o=>o.visible=true);
  R.setRenderTarget(main);R.render(scene,cam);R.setRenderTarget(null);const U=fin.uniforms;U.foc.value=p[5];U.ap.value=dofOn?.55+.45*(1-rest):0;U.dark.value=dark;R.render(scr,ocam)}
-function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;last=t;if(document.hidden||raw>1)return;const dt=Math.min(.05,raw);render(dt);if(++fc>90){slow=slow*.95+raw*.05;if(slow>.034&&fc>200){fc=0;if(dofOn&&ratio<.8)dofOn=false;else if(ratio>.55){ratio*=.82;size()}}}}
+function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;last=t;if(document.hidden||raw>1||self.FILM?.on())return;const dt=Math.min(.05,raw);render(dt);if(++fc>90){slow=slow*.95+raw*.05;if(slow>.034&&fc>200){fc=0;if(dofOn&&ratio<.8)dofOn=false;else if(ratio>.55){ratio*=.82;size()}}}}
 
 /* ---------- controls ---------- */
 function start(){if(started||$('go').disabled)return;started=true;$('veil').classList.add('off');const h=+(location.hash.match(/^#s(\d+)$/)||[])[1];cur=-1;for(const k in vids){vids[k].play().then(()=>{if(k!=='v-count.mp4'&&k!=='v-elder.mp4')vids[k].pause()}).catch(()=>{})}if(h>1&&h<=S.length){u=uT=h-1;dark=1}else dark=1;wake()}
