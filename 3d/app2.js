@@ -15,15 +15,17 @@ async function main(){
 const R=new T.WebGLRenderer({canvas:$('c'),powerPreference:'high-performance',antialias:false});R.setClearColor(0x000000);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;setup(R);
 const scene=new T.Scene(),world=new T.Group(),cam=new T.PerspectiveCamera(50,1.6,.04,90);scene.add(world);
 /* studio reflections for gold, glass and pills */
-{const e=new T.Scene();e.background=new T.Color(.012,.018,.04);const p=(w,h,x,y,z,k,c=0xffffff)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};p(5,2.2,0,6,2,7);p(1.2,5,-6,1.5,3,5,0xdfe9ff);p(1.2,5,6,1.5,2,4,0xffd9ae);p(6,.7,0,1,7,2.4);p(8,1,0,-5,0,.5,0x8a5a30);p(3,3,0,2,-7,1.2,0x5a78c0);
- const g=new T.PMREMGenerator(R);scene.environment=g.fromScene(e,.02).texture;INTRO.init(scene.environment)}
+const studio=()=>{const e=new T.Scene();e.background=new T.Color(.012,.018,.04);const p=(w,h,x,y,z,k,c=0xffffff)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};p(5,2.2,0,6,2,7);p(1.2,5,-6,1.5,3,5,0xdfe9ff);p(1.2,5,6,1.5,2,4,0xffd9ae);p(6,.7,0,1,7,2.4);p(8,1,0,-5,0,.5,0x8a5a30);p(3,3,0,2,-7,1.2,0x5a78c0);
+ const g=new T.PMREMGenerator(R);scene.environment=g.fromScene(e,.02).texture;INTRO.init(scene.environment)};studio();
 /* ---------- loading ---------- */
-let n=0,N=12;const tick=()=>{$('msg').textContent=`Laying out the medicines, ${Math.min(++n,N)} of ${N}`};
+let n=0,N=13;const tick=()=>{$('msg').textContent=`Laying out the medicines, ${Math.min(++n,N)} of ${N}`};
 const json=u=>self.ASSETS?Promise.resolve(JSON.parse($(u).textContent)):fetch(u).then(r=>r.json()),TL=new T.TextureLoader();
 const tex=async u=>{const t=await TL.loadAsync(url(u));t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;tick();return t};
-for(const v of['v-elder','v-pills','v-doctor','v-ward','v-prescription','v-pharmacy','v-monitor','v-tablets','v-orbit']){const e=document.createElement('video');e.muted=true;e.playsInline=true;e.loop=v!=='v-count';e.preload='auto';e.src=url(v+'.mp4');vids[v+'.mp4']=e;const t=new T.VideoTexture(e);t.colorSpace=T.SRGBColorSpace;V[v+'.mp4']=t}
+for(const v of['v-elder','v-pills','v-doctor','v-ward','v-prescription','v-pharmacy','v-monitor','v-tablets','v-orbit']){const e=document.createElement('video');e.muted=true;e.playsInline=true;e.loop=v!=='v-count';e.preload='auto';vids[v+'.mp4']=e;const t=new T.VideoTexture(e);t.colorSpace=T.SRGBColorSpace;V[v+'.mp4']=t}
 const fonts=Promise.all(['600 40px "Playfair Display"','italic 600 40px "Playfair Display"','500 40px "EB Garamond"','italic 500 40px "EB Garamond"','600 40px "EB Garamond"'].map(f=>document.fonts.load(f)).concat([document.fonts.load('500 40px "EB Garamond"','φάρμακον')],['400 40px Amiri','700 40px Amiri'].map(f=>document.fonts.load(f,'دوا')))).catch(()=>{}).then(tick);
 const [layout,lily,notes,labels,deckT,endT,gltf]=await Promise.all([json('layout.json'),json('lily.json'),json('notes.json'),tex('labels.jpg'),tex('deck-l0.jpg'),tex('end.jpg'),(self.ASSETS?new GLTFLoader().loadAsync(url('device.glb')):json('device.json').then(([b])=>new GLTFLoader().parseAsync(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer,''))).then(g=>(tick(),g)),fonts]);
+/* every wall film is fetched whole, two at a time, so no picture is ever left waiting for the network */
+{const ks=Object.keys(vids),one=async()=>{for(let k;k=ks.shift();){const e=vids[k];try{e.src=self.ASSETS?url(k):URL.createObjectURL(await(await fetch(url(k))).blob())}catch{e.src=url(k)}e.load();await new Promise(r=>{const d=()=>r();e.addEventListener('loadeddata',d,{once:true});e.addEventListener('error',d,{once:true});setTimeout(d,6000)})}};await Promise.all([one(),one()]);tick()}
 initShelves(layout,labels);
 
 /* ---------- the walk: one stop per slide, straight down the corridor ---------- */
@@ -140,6 +142,7 @@ c=mix(c,.78+(1.-exp(-(c-.78)*2.2))*.24,step(.78,c));vec2 q=v-.5;c*=1.-dot(q,q)*.
 }`});scr.add(new T.Mesh(new T.PlaneGeometry(2,2),fin));
 function size(){if(started)rebuild=1;const w=innerWidth,h=innerHeight,a=w/h,dpr=Math.min(devicePixelRatio||1,1.75)*ratio;R.setPixelRatio(dpr);R.setSize(w,h,false);R.getDrawingBufferSize(res);const f=a<1?62:50;GD=clamp(3.35/(Math.tan(f*PI/360)*a),6.1,8.4);cam.fov=f;cam.aspect=a;cam.updateProjectionMatrix();
  main?.dispose();main=new T.WebGLRenderTarget(res.x,res.y,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(res.x,res.y)});fin.uniforms.t.value=main.texture;fin.uniforms.d.value=main.depthTexture;fin.uniforms.res.value.copy(res);rt.setSize(res.x*.5|0,res.y*.5|0);dust.material.uniforms.px.value=dpr;}
+
 size();addEventListener('resize',size);
 
 
@@ -148,7 +151,7 @@ const TT=5;let cur=-1,mx=0,my=0,sx=0,sy=0,lx=0,ly=0,lxT=0,lyT=0;
 let u=0,v=0,uT=0,soft=0,dark=1,fade=null,last=0,wheelT=0,busy=0;
 const q5=x=>x*x*x*(x*(x*6-15)+10),lerp=(a,b,t)=>a+(b-a)*t;
 function at_(q){const i=clamp(Math.floor(q),0,LAST-1),f=clamp(q-i,0,1),a=S[i],b=S[i+1],e=f*f*(3-2*f);return{y:lerp(a.y,b.y,f),x:lerp(a.x,b.x,e),w:lerp(a.w,b.w,e),f,i}}
-function go(i,jump){INTRO.leave();i=clamp(i,0,LAST);if(jump||Math.abs(i-u)>2.6){if(Math.abs(i-u)<.01)return;fade={to:i,t:0};return}uT=i}
+function go(i,jump){INTRO.leave();i=clamp(i,0,LAST);if(jump||Math.abs(i-u)>2.6){if(Math.abs(i-u)<.01)return;fade={to:i,t:0};return}build(i);uT=i}
 const next=()=>{if(!started)return start();if(INTRO.next(cur))return;if(fade)return;go(Math.min(Math.round(u)+2,Math.floor(uT+1e-3)+1))},prev=()=>{if(INTRO.prev())return;if(!fade)go(Math.ceil(uT-1e-3)-1)};
 function move(dt){if(fade){fade.t+=dt;if(fade.t<.45)dark=Math.max(dark,q5(fade.t/.45));else{if(!fade.cut){fade.cut=1;const g=S[fade.to].gate;u=soft=Math.max(0,fade.to-(g?.25:.30));uT=fade.to;v=0;if(!fade.to)u=soft=0}dark=1-q5(clamp((fade.t-.45)/.8,0,1));if(fade.t>1.25)fade=null}if(fade&&!fade.cut)return}else dark+=(0-dark)*(1-Math.exp(-dt*3));
  if(calm){u=soft=uT;return}
@@ -178,7 +181,7 @@ function render(dt){if(INTRO.on()){INTRO.frame();R.setRenderTarget(main);R.rende
  water.visible=dust.visible=false;world.scale.y=-1;flip.value=-1;eye.value.set(cam.position.x,-cam.position.y,cam.position.z);world.updateMatrixWorld();cam.layers.set(0);R.setRenderTarget(rt);R.render(scene,cam);world.scale.y=1;flip.value=1;eye.value.copy(cam.position);world.updateMatrixWorld();water.visible=dust.visible=true;
  R.setRenderTarget(main);R.render(scene,cam);R.setRenderTarget(null);const U=fin.uniforms,tl=cam.aspect<1;U.foc.value=L.gate?lerp(2.5,5.7,r):2.45;U.ap.value=dofOn?1:0;U.dark.value=dark;const w=L.gate?0:q5(clamp(1-Math.abs(u-near)*3.2,0,1));U.sc.value.set(w*(L.wide?.80:.60),L.wide?-.2:tl?.30:.24,L.wide?.05:tl?.46:.48,tl?1:0);R.render(scr,ocam);
  R.autoClear=false;cam.layers.set(1);const op=1-dark;if(op<.98)S.forEach(s=>s.txts?.forEach(q=>q.m.material.opacity*=op));if(op>.02)R.render(scene,cam);cam.layers.set(0);R.autoClear=true}
-function loop(t){requestAnimationFrame(loop);const raw=Math.min(.3,(t-last)/1000);last=t;if(document.hidden||self.FILM?.on())return;render(Math.min(.05,raw));if(++fc>20){slow=slow*.93+raw*.07;if(slow>.030&&fc>60){fc=0;if(dofOn&&ratio<.8)dofOn=false;else if(ratio>.55){ratio*=.82;size();rebuild=0}}}}
+function loop(t){requestAnimationFrame(loop);const raw=Math.min(.3,(t-last)/1000);last=t;if(document.hidden||self.FILM?.on())return;render(Math.min(.1,raw));if(R.info.programs.length!==held.size)hold();if(++fc>20){slow=slow*.93+raw*.07;if(slow>.030&&fc>60&&Math.abs(v)<.01){fc=0;if(dofOn&&ratio<.8)dofOn=false;else if(ratio>.55){ratio*=.82;size();rebuild=0}}}}
 /* ---------- controls ---------- */
 function start(){if(started||$('go').disabled)return;started=true;$('veil').classList.add('off');const h=+(location.hash.match(/^#s(\d+)$/)||[])[1];cur=-1;for(const k in vids){vids[k].play().then(()=>{if(k!=='v-count.mp4'&&k!=='v-elder.mp4')vids[k].pause()}).catch(()=>{})}if(h>1&&h<=S.length){u=uT=soft=h-1;dark=1}else dark=1;wake()}
 let idle;const wake=()=>{document.body.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.add('idle'),3500)};
@@ -189,9 +192,15 @@ addEventListener('wheel',e=>{if(e.target.closest('#map,#notes')||!started||fade)
 const tog=i=>$(i).classList.toggle('show'),full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});$('bn').onclick=()=>tog('notes');$('n').onclick=()=>tog('map');$('bf').onclick=full;
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;if(k==='Escape'){$('map').classList.remove('show');$('notes').classList.remove('show');return}if(!started){if(k==='Enter'||k===' '||k==='ArrowRight'||k==='PageDown'){e.preventDefault();start()}return}
  if((k===' '||k==='Enter')&&e.target.closest?.('button'))return;if([' ','ArrowRight','ArrowDown','PageDown','Enter'].includes(k)){e.preventDefault();next()}else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}else if(k==='Home')go(0,1);else if(k==='End')go(LAST,1);else if(e.code==='KeyN')tog('notes');else if(e.code==='KeyM')tog('map');else if(e.code==='KeyF')full();else if(e.code==='KeyL'){dofOn=!dofOn;ratio=dofOn?1:.7;size();rebuild=0}});
+/* walk the whole corridor once behind the curtain, so the graphics card has met every material before the audience does */
+async function warm(){INTRO.warm(()=>{R.setRenderTarget(main);R.render(INTRO.scene,INTRO.cam);R.setRenderTarget(null)});const todo=S.map((_,i)=>i).filter(i=>i>0);let c=0;for(const i of todo){try{const k=i-1;build(k);build(i);dark=1;v=0;u=uT=soft=k+.5;cur=Math.round(u);queue.length=0;render(.0001);u=uT=soft=i;cur=i;dark=.5;queue.length=0;render(.0001)}catch(e){console.error('warm',i,e)}
+ hold();S.forEach((q,k)=>{if(q.G&&k<i)drop(k)});$('msg').textContent=`Lighting the exhibits, ${++c} of ${todo.length}`;await new Promise(r=>setTimeout(r,0))}
+ S.forEach((q,k)=>drop(k));u=uT=soft=0;v=0;cur=-1;dark=1;queue.length=0;time.value=1}
+const held=new Set(),hold=()=>{for(const p of R.info.programs)if(!held.has(p)){held.add(p);p.usedTimes++}};
+await warm();
 $('msg').textContent='';$('go').disabled=false;arrive(0);
 self.SHOW={next,prev,go:i=>{if(!started)start();go(i,1)},state:()=>({i:cur}),list:S.map(s=>[s.t,s.h])};dispatchEvent(new Event('show'));
-self.__t={intro(k){INTRO.begin();for(let i=0;i<=k;i++){INTRO.set(i);INTRO.frame(1)}render(0);INTRO.frame(1);render(0)},S,set(q){u=uT=soft=q;v=0;dark=0;fade=null;started=true;arrive(Math.round(q));[Math.floor(q),Math.ceil(q)].forEach(build);queue.length=0;render(.0001)},render,st:()=>({u:+u.toFixed(3),cur,anim:!!fade||Math.abs(u-uT)>.004,t:+time.value.toFixed(1),built:S.map((q,i)=>q.G?i:-1).filter(i=>i>=0),mem:R.info.memory,calls:R.info.render.calls})};
+self.__R=R;self.__t={intro(k){INTRO.begin();for(let i=0;i<=k;i++){INTRO.set(i);INTRO.frame(1)}render(0);INTRO.frame(1);render(0)},S,set(q){u=uT=soft=q;v=0;dark=0;fade=null;started=true;arrive(Math.round(q));[Math.floor(q),Math.ceil(q)].forEach(build);queue.length=0;render(.0001)},render,st:()=>({u:+u.toFixed(3),cur,anim:!!fade||Math.abs(u-uT)>.004,t:+time.value.toFixed(1),built:S.map((q,i)=>q.G?i:-1).filter(i=>i>=0),mem:R.info.memory,calls:R.info.render.calls})};
 if(!location.hash.includes('still'))requestAnimationFrame(loop);document.body.dataset.ready=1}
 main().catch(e=>{console.error(e);$('msg').textContent='The 3D exhibition could not start. Try Chrome or Edge with graphics acceleration turned on.'});
 
