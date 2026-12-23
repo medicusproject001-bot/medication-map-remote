@@ -15,7 +15,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;fo
 #st.ok{color:#8ad9a0}#tm{font:600 22px "EB Garamond",Georgia,serif;font-variant-numeric:tabular-nums;color:var(--ink);background:none;border:0;min-height:44px;padding:0 4px}#tm.late{color:#ff9384}
 h1{font:600 25px/1.15 "Playfair Display",Georgia,serif;text-wrap:balance}
 #nx{color:var(--soft);font-size:16px;margin-top:3px}
-#notes{flex:1;overflow:auto;border-block:1px solid var(--line);padding:10px 2px;font-size:19px;color:#dfd8c8;-webkit-overflow-scrolling:touch}
+#notes{white-space:pre-line;flex:1;overflow:auto;border-block:1px solid var(--line);padding:10px 2px;font-size:19px;color:#dfd8c8;-webkit-overflow-scrolling:touch}
 button{font:600 19px "EB Garamond",Georgia,serif;color:var(--ink);background:#152046;border:1px solid var(--line);border-radius:14px;min-height:52px;touch-action:manipulation}
 button:active{background:#22315f}
 .r{display:grid;gap:10px}.nav{grid-template-columns:1fr 1.9fr}.nav button{min-height:92px;font-size:24px}#next{background:var(--gold);color:#1c1306;border-color:var(--gold)}#next:active{background:#f0cc85}
@@ -25,7 +25,7 @@ button:active{background:#22315f}
 #list,#join,#sec{position:fixed;inset:0;background:#0a1022;overflow:auto;padding:max(18px,env(safe-area-inset-top)) 18px 28px;display:none;z-index:3}#list.show{display:block}#join.show,#sec.show{display:grid;place-content:center;text-align:center;gap:14px}
 #list h2{font:600 20px "Playfair Display",Georgia,serif;color:var(--gold);margin:20px 0 4px}#list .i{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 2px;font-weight:500}#list .i.on{color:var(--gold)}#re{grid-template-columns:repeat(6,1fr);gap:7px}#re button{min-height:48px;padding:0;font:25px/1 "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;touch-action:none}#re button:active{transform:scale(1.18)}#fl[hidden],#fp[hidden]{display:none}#fl{grid-auto-flow:column;grid-auto-columns:1fr}#fm{border-color:var(--gold);color:var(--gold)}#sg{display:grid;place-items:center;min-height:56px;border-radius:14px;background:var(--gold);color:#1c1306;font-weight:600;text-decoration:none}#cl{position:sticky;top:0;width:100%;z-index:1}
 @media(orientation:landscape) and (max-height:480px){body{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;}#notes{grid-row:3}.pn{grid-column:2;grid-row:1/4;align-self:end}#laser.pad{min-height:104px}}
-</style>
+#notes[dir=rtl]{font:600 21px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#fff4dc}</style>
 </head>
 <body>
 <header><span id="st" role="status">Connecting</span><button id="tm" type="button" aria-label="Timer, tap to start or pause, hold to reset">00:00</button></header>
@@ -44,6 +44,7 @@ button:active{background:#22315f}
 import {link} from './link.js';
 const $=i=>document.getElementById(i),SEC=["Opening", "Introduction", "Causes", "Consequences", "Solutions", "Goal", "Deliverables", "Implementation", "Archive"];let code=location.hash.slice(1);
 try{if(/^[\w-]+\.[\w-]+$/.test(code))localStorage.setItem('mm3d-phone',code);else code=localStorage.getItem('mm3d-phone')||''}catch{}
+new MutationObserver(()=>{const e=document.getElementById('notes'),d=/[\u0600-\u06FF]/.test(e.textContent)?'rtl':'ltr';if(e.dir!==d)e.dir=d}).observe(document.getElementById('notes'),{childList:true,characterData:true,subtree:true});
 let L,cik=-1,cur=-1,list=[],notes=[],beat=0;fetch('notes.json').then(r=>r.json()).then(n=>{notes=n;show()}).catch(()=>{});
 const buzz=n=>{try{navigator.vibrate?.(n||14)}catch{}},send=m=>L?.send(m);
 function show(){if(cur<0)return;$('ti').textContent=list[cur]?.[0]||'The Medication Map';$('nx').textContent=`${cur+1} of ${list.length||49}`+(list[cur+1]?` · Next: ${list[cur+1][0]}`:'');$('notes').textContent=notes[cur]||'No notes for this slide.'}
